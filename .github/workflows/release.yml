@@ -1,0 +1,23 @@
+name: Release APK
+on:
+  push:
+    branches: [main]
+    paths: ['apk/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(tr -d '[:space:]' < apk/version.txt)
+          if gh release view "v$VER" >/dev/null 2>&1; then
+            echo "v$VER already released"; exit 0
+          fi
+          cp apk/3d-prosmotr.apk "3d-prosmotr-$VER.apk"
+          gh release create "v$VER" "3d-prosmotr-$VER.apk" --title "3D Просмотр $VER" --notes-file apk/notes.md
