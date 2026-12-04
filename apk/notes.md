@@ -1,5 +1,5 @@
-**RU:** Новая кнопка «📥 Загрузки»: список моделей из «Загрузок» за 14 дней (тап — открыть) и диагностика (версия, доступ к файлам, папка, последние файлы). Автоподхват свежей модели теперь в окне 30 минут.
+**RU:** Кнопка «🧩 Части»: модель делится на отдельные тела, каждое своим контрастным цветом. Список частей с размерами и объёмом, тап выделяет часть (и на модели), 👁 скрывает, ползунок «Разнести» раздвигает части, «€ Расчёт части» считает только выбранную.
 
-**DE:** Neue Schaltfläche „📥 Downloads“: Modelle aus „Downloads“ der letzten 14 Tage (antippen zum Öffnen) und Diagnose.
+**DE:** „🧩 Teile“: das Modell wird in einzelne Körper zerlegt, jeder in einer Kontrastfarbe. Liste mit Maßen und Volumen, Antippen hebt hervor, 👁 blendet aus, „Explosion“ zieht die Teile auseinander, „€ Teil kalkulieren“.
 
-**EN:** New “📥 Downloads” button: models from Downloads of the last 14 days (tap to open) plus diagnostics.
+**EN:** “🧩 Parts”: the model is split into bodies, each in a contrast color. List with size and volume, tap to highlight, 👁 to hide, “Explode” slider, “€ Quote part”.
