@@ -15,4 +15,7 @@
   <string name="send_email">Angebot per E-Mail senden</string>
   <string name="send_pdf">Angebot teilen</string>
   <string name="no_whatsapp">WhatsApp ist nicht installiert</string>
+  <string name="dl_title">Modelle aus „Downloads“ automatisch öffnen?</string>
+  <string name="dl_msg">Erlauben Sie dem 3D-Betrachter den Zugriff auf „Downloads“. Dann öffnet sich ein Modell, das Sie im Claude-Viewer mit „In der App öffnen“ speichern, hier automatisch, sobald Sie zur App wechseln. Schalten Sie auf dem nächsten Bildschirm „Zugriff zum Verwalten aller Dateien erlauben“ ein.</string>
+  <string name="dl_allow">Erlauben</string>
 </resources>

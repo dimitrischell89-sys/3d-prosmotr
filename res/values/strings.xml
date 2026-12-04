@@ -15,4 +15,7 @@
   <string name="send_email">Send quote by email</string>
   <string name="send_pdf">Share quote</string>
   <string name="no_whatsapp">WhatsApp is not installed</string>
+  <string name="dl_title">Open models from Downloads automatically?</string>
+  <string name="dl_msg">Allow “3D Viewer” to see your Downloads folder. Then a model you save from the Claude viewer with “Open in app” opens here by itself as soon as you switch to the app. On the next screen, turn on “Allow access to manage all files”.</string>
+  <string name="dl_allow">Allow</string>
 </resources>

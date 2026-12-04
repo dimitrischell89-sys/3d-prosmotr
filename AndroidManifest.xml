@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="app.view3d.stl" android:versionCode="10" android:versionName="1.9">
+    package="app.view3d.stl" android:versionCode="11" android:versionName="1.10">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+  <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
   <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:theme="@style/AppTheme"
       android:allowBackup="true" android:hardwareAccelerated="true" android:largeHeap="true">
     <provider android:name=".PdfProvider" android:authorities="app.view3d.stl.files"
@@ -63,6 +65,12 @@
         <data android:pathPattern=".*\\.zip"/>
         <data android:pathPattern=".*\\..*\\.zip"/>
         <data android:pathPattern=".*\\.ZIP"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="view3d"/>
       </intent-filter>
       <intent-filter android:label="@string/open_with">
         <action android:name="android.intent.action.SEND"/>

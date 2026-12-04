@@ -1,5 +1,5 @@
-**RU:** Модели из просмотрщика в Claude теперь открываются в приложении: кнопка «📱 В приложение» сохраняет модель как .zip, а «3D Просмотр» открывает такие zip сразу. Настройки в просмотрщике Claude сохраняются в аккаунте.
+**RU:** Модель из просмотрщика Claude открывается в приложении сама: нажми «📱 В приложение», затем «Открыть «3D Просмотр»» или просто переключись в приложение. Один раз нужно разрешить доступ к «Загрузкам».
 
-**DE:** Modelle aus dem Claude-Viewer öffnen sich jetzt in der App: „📱 In der App öffnen“ speichert das Modell als .zip, und der 3D-Betrachter öffnet solche ZIP-Dateien direkt.
+**DE:** Modelle aus dem Claude-Viewer öffnen sich automatisch in der App: „📱 In der App öffnen“, dann „3D-Betrachter öffnen“ oder einfach zur App wechseln. Einmalig Zugriff auf „Downloads“ erlauben.
 
-**EN:** Models from the Claude viewer now open in the app: “📱 Open in app” saves the model as a .zip, and 3D Viewer opens such zips directly.
+**EN:** Models from the Claude viewer open in the app by themselves: tap “📱 Open in app”, then “Open 3D Viewer”, or just switch to the app. Allow access to Downloads once.

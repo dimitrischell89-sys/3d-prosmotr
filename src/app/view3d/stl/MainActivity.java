@@ -35,6 +35,9 @@ public class MainActivity extends Activity {
     private volatile String incomingName;
     private ValueCallback<Uri[]> chooser;
     private Updater updater;
+    private Downloads downloads;
+    private boolean explicitPick;
+    private long intentAt;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -85,11 +88,27 @@ public class MainActivity extends Activity {
         });
 
         updater = new Updater(this);
+        downloads = new Downloads(this);
         if (Updater.ACTION_STATUS.equals(getIntent().getAction())) updater.onStatus(getIntent());
         else takeIntent(getIntent());
         if (state != null) web.restoreState(state);
         else web.loadUrl(START);
         updater.check(false);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        boolean explicit = explicitPick;
+        explicitPick = false;
+        if (!downloads.hasAccess()) { downloads.askAccess(explicit); return; }
+        File f = downloads.fresh();
+        if (f != null && System.currentTimeMillis() - intentAt < 5000) { downloads.markSeen(f); return; } // just opened a file directly
+        if (f == null) return;
+        downloads.markSeen(f);
+        incoming = Uri.fromFile(f);
+        incomingName = f.getName();
+        web.evaluateJavascript("window.openIncoming && openIncoming()", null);
     }
 
     @Override
@@ -126,12 +145,18 @@ public class MainActivity extends Activity {
 
     private boolean takeIntent(Intent i) {
         if (i == null) return false;
+        Uri d = i.getData();
+        if (Intent.ACTION_VIEW.equals(i.getAction()) && d != null && "view3d".equals(d.getScheme())) {
+            explicitPick = true; // opened from the Claude viewer: pick up the model it just saved
+            return false;
+        }
         Uri u = null;
         if (Intent.ACTION_VIEW.equals(i.getAction())) u = i.getData();
         else if (Intent.ACTION_SEND.equals(i.getAction())) u = (Uri) i.getParcelableExtra(Intent.EXTRA_STREAM);
         if (u == null) return false;
         incoming = u;
         incomingName = nameOf(u);
+        intentAt = System.currentTimeMillis();
         return true;
     }
 

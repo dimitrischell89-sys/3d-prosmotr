@@ -15,4 +15,7 @@
   <string name="send_email">Отправить Angebot по E-Mail</string>
   <string name="send_pdf">Отправить Angebot</string>
   <string name="no_whatsapp">WhatsApp не установлен</string>
+  <string name="dl_title">Открывать модели из «Загрузок» сами?</string>
+  <string name="dl_msg">Разреши «3D Просмотр» видеть папку «Загрузки». Тогда модель, сохранённая кнопкой «В приложение» в просмотрщике Claude, откроется здесь сама, как только ты переключишься в приложение. На следующем экране включи «Разрешить доступ к управлению всеми файлами».</string>
+  <string name="dl_allow">Разрешить</string>
 </resources>
