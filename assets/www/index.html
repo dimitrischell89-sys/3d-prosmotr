@@ -1,0 +1,406 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Просмотр 3D-моделей</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, calm and exact
+   IDEA a measuring instrument: aluminium housing, black readout, orange pointer
+   PICTURE the model itself, full screen, turned with fingers
+   COLOUR aluminium #e9eaec / night #141517, black ink, orange #ff4f00 accent
+   TYPE Geist 500 for readouts + Geist text
+   LAYOUT top bar with name and Open; canvas fills; bottom panel with sizes and tools (phone first) */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f7f7f8,#1e2023);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5d6168,#9aa0a8);--line:light-dark(#cfd1d5,#2e3136);--acc:#ff4f00;--btn:light-dark(#ffffff,#26292d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Geist,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+.top{display:flex;align-items:center;gap:12px;padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);background:var(--panel)}
+.name{flex:1;overflow:hidden}
+.name b{display:block;font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name span{color:var(--mute);font-size:13px}
+.open{background:var(--acc);color:#fff;border:0;border-radius:10px;font:600 16px Geist,system-ui,sans-serif;padding:0 18px;height:44px;cursor:pointer;white-space:nowrap}
+.open:active{transform:scale(.97)}
+.stage{position:relative;flex:1;min-height:0;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.drop{position:absolute;inset:10px;border:2px dashed var(--acc);border-radius:16px;display:grid;place-items:center;font-weight:600;color:var(--acc);background:color-mix(in srgb,var(--bg) 80%,transparent);pointer-events:none}
+.busy{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.busy div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;max-width:80%;text-align:center}
+.bar{height:4px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.err{color:#d13a00}
+.axes{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--mute);pointer-events:none}
+.axes b{font-weight:600}
+.panel{background:var(--panel);border-top:1px solid var(--line);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dim{border-left:3px solid var(--line);padding-left:8px}
+.dim small{display:block;color:var(--mute);font-size:13px}
+.dim strong{font-weight:500;font-size:clamp(18px,5vw,24px);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+.dim strong em{font-style:normal;font-size:13px;color:var(--mute);margin-left:2px}
+.dim.x{border-color:#e5484d}.dim.y{border-color:#30a46c}.dim.z{border-color:#3e63dd}
+.facts{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:13px;margin:8px 0 10px;font-variant-numeric:tabular-nums}
+.facts b{color:var(--ink);font-weight:500}
+.tools{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tools::-webkit-scrollbar{display:none}
+.tools button{flex:none;height:40px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font:500 14px Geist,system-ui,sans-serif;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.tools .sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+.cut{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--mute)}
+.cut input{flex:1;accent-color:var(--acc);height:32px}
+.cut output{width:5.5em;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+@media(min-width:900px){.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px 32px;align-items:center}.facts{margin:6px 0 0}.tools{grid-row:1/3;grid-column:2;flex-wrap:wrap;justify-content:flex-end}.cut{grid-column:1/3}}
+</style>
+
+<header class="top">
+  <div class="name"><b id="fname">Пример: кронштейн</b><span id="fmeta">Откройте STL, 3MF, STEP или IGES с телефона</span></div>
+  <button class="open" id="openBtn">Открыть файл</button>
+  <input type="file" id="file" hidden>
+</header>
+
+<main class="stage" id="stage">
+  <div class="axes" id="hint">1 палец: вращать · 2 пальца: масштаб и сдвиг</div>
+  <div class="drop" id="drop" hidden>Отпустите файл</div>
+  <div class="busy" id="busy" hidden><div><span id="busyText">Загрузка…</span><div class="bar"><i id="busyBar"></i></div></div></div>
+</main>
+
+<section class="panel">
+  <div>
+    <div class="dims">
+      <div class="dim x"><small>X, длина</small><strong id="dx">–</strong></div>
+      <div class="dim y"><small>Y, ширина</small><strong id="dy">–</strong></div>
+      <div class="dim z"><small>Z, высота</small><strong id="dz">–</strong></div>
+    </div>
+    <div class="facts" id="facts"></div>
+  </div>
+  <div class="tools" id="tools">
+    <button data-view="iso">Изометрия</button>
+    <button data-view="top">Сверху</button>
+    <button data-view="front">Спереди</button>
+    <button data-view="right">Справа</button>
+    <span class="sep"></span>
+    <button id="wire" aria-pressed="false">Каркас</button>
+    <button id="edges" aria-pressed="false">Рёбра</button>
+    <button id="cutBtn" aria-pressed="false">Сечение</button>
+    <button id="gridBtn" aria-pressed="true">Сетка</button>
+  </div>
+  <div class="cut" id="cutRow" hidden>
+    <span>Срез по Z</span><input type="range" id="cut" min="0" max="1000" value="500"><output id="cutVal"></output>
+  </div>
+</section>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/fflate.min.js"></script>
+<script src="lib/3MFLoader.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 1e7);
+camera.up.set(0, 0, 1);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.screenSpacePanning = true;
+controls.touches = {ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN};
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.75));
+const key = new THREE.DirectionalLight(0xffffff, 0.75);
+camera.add(key); key.position.set(1, 2, 3);
+scene.add(camera);
+
+const clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+const MAT_COLOR = 0xb8bcc4;
+let root = null, grid = null, edgeGroup = null, box = new THREE.Box3(), size = new THREE.Vector3(), center = new THREE.Vector3();
+let wire = false, showEdges = false, cutOn = false, showGrid = true;
+
+function makeMat(color) {
+  return new THREE.MeshStandardMaterial({color: color ?? MAT_COLOR, metalness: 0.15, roughness: 0.55, side: THREE.DoubleSide, flatShading: false});
+}
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / Math.max(h, 1);
+  camera.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(resize); ro.observe(stage);
+
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+
+/* ---------- parsers ---------- */
+function parseSTL(buf) {
+  const dv = new DataView(buf);
+  let binary = false;
+  if (buf.byteLength >= 84) {
+    const n = dv.getUint32(80, true);
+    if (84 + n * 50 === buf.byteLength) binary = true;
+  }
+  if (!binary) {
+    const head = new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(buf.byteLength, 1000)));
+    binary = !/^\s*solid[\s\S]*facet/i.test(head);
+  }
+  let pos;
+  if (binary) {
+    const n = dv.getUint32(80, true);
+    pos = new Float32Array(n * 9);
+    for (let i = 0; i < n; i++) {
+      const o = 84 + i * 50 + 12;
+      for (let j = 0; j < 9; j++) pos[i * 9 + j] = dv.getFloat32(o + j * 4, true);
+    }
+  } else {
+    const txt = new TextDecoder().decode(buf);
+    const re = /vertex\s+([-+\d.eE]+)\s+([-+\d.eE]+)\s+([-+\d.eE]+)/g;
+    const arr = []; let m;
+    while ((m = re.exec(txt))) arr.push(+m[1], +m[2], +m[3]);
+    pos = new Float32Array(arr.length - arr.length % 9);
+    pos.set(arr.slice(0, pos.length));
+  }
+  if (!pos.length) throw new Error('В файле не нашлось треугольников');
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  const grp = new THREE.Group();
+  grp.add(new THREE.Mesh(g, makeMat()));
+  return grp;
+}
+
+function parse3MF(buf) {
+  const grp = new THREE.ThreeMFLoader().parse(buf);
+  grp.traverse(o => {
+    if (!o.isMesh) return;
+    const old = Array.isArray(o.material) ? o.material[0] : o.material;
+    const m = makeMat(old && old.color ? old.color.getHex() : undefined);
+    if (o.geometry.attributes.color) m.vertexColors = true;
+    o.material = m;
+  });
+  return grp;
+}
+
+let occtPromise = null;
+function loadOCCT() {
+  if (occtPromise) return occtPromise;
+  occtPromise = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'occt/occt-import-js.js';
+    s.onload = () => occtimportjs({locateFile: f => 'occt/' + f}).then(res, rej);
+    s.onerror = () => rej(new Error('Не удалось загрузить модуль STEP'));
+    document.head.appendChild(s);
+  }).catch(e => { occtPromise = null; throw e; });
+  return occtPromise;
+}
+
+async function parseCAD(buf, kind) {
+  busy('Загружаю модуль STEP (≈7 МБ, один раз)…', 0.3);
+  const occt = await loadOCCT();
+  busy('Строю сетку из CAD-модели…', 0.7);
+  await new Promise(r => setTimeout(r, 30));
+  const params = {linearUnit: 'millimeter', linearDeflectionType: 'bounding_box_ratio', linearDeflection: 0.001, angularDeflection: 0.5};
+  const data = new Uint8Array(buf);
+  const r = kind === 'iges' ? occt.ReadIgesFile(data, params) : occt.ReadStepFile(data, params);
+  if (!r.success || !r.meshes.length) throw new Error('Не удалось прочитать файл: геометрия не найдена');
+  const grp = new THREE.Group();
+  for (const m of r.meshes) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(m.attributes.position.array, 3));
+    if (m.attributes.normal) g.setAttribute('normal', new THREE.Float32BufferAttribute(m.attributes.normal.array, 3));
+    if (m.index) g.setIndex(m.index.array);
+    if (!m.attributes.normal) g.computeVertexNormals();
+    const c = m.color ? new THREE.Color(m.color[0], m.color[1], m.color[2]).getHex() : undefined;
+    const mesh = new THREE.Mesh(g, makeMat(c));
+    mesh.name = m.name || '';
+    grp.add(mesh);
+  }
+  return grp;
+}
+
+/* ---------- stats ---------- */
+function stats(grp) {
+  let tris = 0, vol = 0, area = 0, parts = 0;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), ab = new THREE.Vector3(), ac = new THREE.Vector3();
+  grp.updateMatrixWorld(true);
+  grp.traverse(o => {
+    if (!o.isMesh) return;
+    parts++;
+    const p = o.geometry.attributes.position, idx = o.geometry.index, mw = o.matrixWorld;
+    const n = idx ? idx.count / 3 : p.count / 3;
+    tris += n;
+    for (let i = 0; i < n; i++) {
+      const i0 = idx ? idx.getX(i * 3) : i * 3, i1 = idx ? idx.getX(i * 3 + 1) : i * 3 + 1, i2 = idx ? idx.getX(i * 3 + 2) : i * 3 + 2;
+      a.fromBufferAttribute(p, i0).applyMatrix4(mw); b.fromBufferAttribute(p, i1).applyMatrix4(mw); c.fromBufferAttribute(p, i2).applyMatrix4(mw);
+      vol += a.dot(ab.copy(b).cross(c)) / 6;
+      area += ab.subVectors(b, a).cross(ac.subVectors(c, a)).length() / 2;
+    }
+  });
+  return {tris, vol: Math.abs(vol), area, parts};
+}
+
+const nf = (v, d) => v.toLocaleString('ru-RU', {maximumFractionDigits: d, minimumFractionDigits: 0});
+const fmtLen = v => v >= 1000 ? nf(v, 1) : v >= 100 ? nf(v, 1) : nf(v, 2);
+function fact(label, val) { const s = document.createElement('span'); s.append(label + ' '); const b = document.createElement('b'); b.textContent = val; s.append(b); return s; }
+
+/* ---------- show model ---------- */
+function show(grp, name, meta) {
+  if (root) { scene.remove(root); root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }
+  if (edgeGroup) { scene.remove(edgeGroup); edgeGroup = null; }
+  root = grp;
+  scene.add(root);
+  box.setFromObject(root); box.getSize(size); box.getCenter(center);
+  const st = stats(root);
+
+  for (const [id, v] of [['dx', size.x], ['dy', size.y], ['dz', size.z]]) {
+    const el = $(id); el.textContent = fmtLen(v);
+    const u = document.createElement('em'); u.textContent = 'мм'; el.append(u);
+  }
+  const f = $('facts'); f.replaceChildren(
+    fact('Треугольников', nf(st.tris, 0)),
+    fact('Объём', st.vol > 1000 ? nf(st.vol / 1000, 2) + ' см³' : nf(st.vol, 1) + ' мм³'),
+    fact('Площадь', st.area > 100 ? nf(st.area / 100, 1) + ' см²' : nf(st.area, 1) + ' мм²')
+  );
+  if (st.parts > 1) f.append(fact('Тел', nf(st.parts, 0)));
+  $('fname').textContent = name;
+  $('fmeta').textContent = meta;
+
+  if (grid) scene.remove(grid);
+  const span = Math.max(size.x, size.y) * 1.6 || 10;
+  const step = Math.pow(10, Math.floor(Math.log10(span / 4)));
+  const div = Math.ceil(span / step);
+  grid = new THREE.GridHelper(div * step, div, 0xff4f00, 0x8d939c);
+  grid.rotation.x = Math.PI / 2;
+  grid.position.set(center.x, center.y, box.min.z);
+  grid.material.transparent = true; grid.material.opacity = 0.35;
+  grid.visible = showGrid;
+  scene.add(grid);
+
+  applyMaterials();
+  if (showEdges) buildEdges();
+  setCut(+$('cut').value);
+  controls.target.copy(center);
+  setView('iso');
+}
+
+function applyMaterials() {
+  if (!root) return;
+  root.traverse(o => { if (o.isMesh) { o.material.wireframe = wire; o.material.clippingPlanes = cutOn ? [clip] : []; o.material.needsUpdate = true; } });
+}
+
+function buildEdges() {
+  edgeGroup = new THREE.Group();
+  const lm = new THREE.LineBasicMaterial({color: 0x111214, transparent: true, opacity: 0.7, clippingPlanes: cutOn ? [clip] : []});
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 25), lm);
+    e.matrixAutoUpdate = false; e.matrix.copy(o.matrixWorld);
+    edgeGroup.add(e);
+  });
+  scene.add(edgeGroup);
+}
+
+function setView(v) {
+  const rad = Math.max(size.length() / 2, 1e-3);
+  const vf = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+  const r = rad * 1.08 / Math.sin(Math.min(vf, hf) / 2);
+  const dirs = {iso: [1, -1.2, 0.9], top: [0, -0.0001, 1], front: [0, -1, 0], right: [1, 0, 0]};
+  const d = new THREE.Vector3(...dirs[v]).normalize();
+  camera.position.copy(center).addScaledVector(d, r);
+  camera.near = r / 1000; camera.far = r * 100; camera.updateProjectionMatrix();
+  controls.target.copy(center);
+  controls.update();
+}
+
+function setCut(v) {
+  const z = box.min.z + (box.max.z - box.min.z) * v / 1000;
+  clip.constant = z;
+  $('cutVal').textContent = nf(z, 1) + ' мм';
+}
+
+/* ---------- busy ---------- */
+function busy(text, frac, isErr) {
+  $('busy').hidden = text == null;
+  if (text == null) return;
+  const t = $('busyText'); t.textContent = text; t.className = isErr ? 'err' : '';
+  $('busyBar').style.width = Math.round((frac || 0) * 100) + '%';
+  $('busyBar').parentElement.hidden = !!isErr;
+}
+
+/* ---------- open ---------- */
+function sniff(buf) {
+  const u = new Uint8Array(buf, 0, Math.min(buf.byteLength, 400));
+  if (u[0] === 0x50 && u[1] === 0x4b) return '3mf';
+  const head = new TextDecoder().decode(u);
+  if (/^\s*ISO-10303-21/.test(head)) return 'step';
+  if (/^.{72}S\s*0*1\s*$/m.test(head)) return 'iges';
+  return 'stl';
+}
+
+async function openData(name, size, getBuf) {
+  const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
+  let kind = ext === 'stl' ? 'stl' : ext === '3mf' ? '3mf' : (ext === 'step' || ext === 'stp') ? 'step' : (ext === 'iges' || ext === 'igs') ? 'iges' : null;
+  try {
+    busy('Читаю файл…', 0.1);
+    const buf = await getBuf();
+    if (!kind) kind = sniff(buf);
+    size = size || buf.byteLength;
+    await new Promise(r => setTimeout(r, 20));
+    const grp = kind === 'stl' ? parseSTL(buf) : kind === '3mf' ? parse3MF(buf) : await parseCAD(buf, kind);
+    const mb = size / 1048576;
+    show(grp, name, kind.toUpperCase() + ' · ' + (mb >= 1 ? nf(mb, 1) + ' МБ' : nf(size / 1024, 0) + ' КБ'));
+    busy(null);
+  } catch (e) {
+    console.error(e);
+    busy('Не получилось открыть: ' + (e && e.message ? e.message : 'неизвестная ошибка'), 0, true);
+    setTimeout(() => busy(null), 4000);
+  }
+}
+const openFile = file => file && openData(file.name, file.size, () => file.arrayBuffer());
+
+/* Android app: a file sent to the app is served at /incoming */
+window.openIncoming = () => {
+  const name = (window.AndroidBridge && AndroidBridge.incomingName()) || 'model';
+  return openData(name, 0, async () => {
+    const r = await fetch('/incoming?t=' + Date.now());
+    if (!r.ok) throw new Error('файл недоступен');
+    return r.arrayBuffer();
+  });
+};
+
+$('openBtn').onclick = () => $('file').click();
+$('file').onchange = e => { openFile(e.target.files[0]); e.target.value = ''; };
+let dragN = 0;
+stage.addEventListener('dragenter', e => { e.preventDefault(); dragN++; $('drop').hidden = false; });
+stage.addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('drop').hidden = true; } });
+stage.addEventListener('dragover', e => e.preventDefault());
+stage.addEventListener('drop', e => { e.preventDefault(); dragN = 0; $('drop').hidden = true; openFile(e.dataTransfer.files[0]); });
+
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+const toggle = (id, fn) => { const b = $(id); b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); fn(on); }; };
+toggle('wire', on => { wire = on; applyMaterials(); });
+toggle('edges', on => { showEdges = on; if (edgeGroup) { scene.remove(edgeGroup); edgeGroup = null; } if (on && root) buildEdges(); });
+toggle('cutBtn', on => { cutOn = on; $('cutRow').hidden = !on; applyMaterials(); if (showEdges && root) { scene.remove(edgeGroup); buildEdges(); } });
+toggle('gridBtn', on => { showGrid = on; if (grid) grid.visible = on; });
+$('cut').oninput = e => setCut(+e.target.value);
+
+/* ---------- sample part: L-bracket ---------- */
+function sample() {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0); s.lineTo(60, 0); s.lineTo(60, 6); s.lineTo(8, 6); s.quadraticCurveTo(6, 6, 6, 8); s.lineTo(6, 40); s.lineTo(0, 40); s.lineTo(0, 0);
+  const g = new THREE.ExtrudeGeometry(s, {depth: 30, bevelEnabled: false, curveSegments: 8});
+  g.rotateX(Math.PI / 2); g.translate(0, 30, 0);
+  const grp = new THREE.Group();
+  const mesh = new THREE.Mesh(g, makeMat());
+  mesh.geometry.computeVertexNormals();
+  grp.add(mesh);
+  return grp;
+}
+resize();
+show(sample(), 'Пример: кронштейн', 'Откройте свой STL, 3MF, STEP или IGES');
+if (window.AndroidBridge && AndroidBridge.hasIncoming()) openIncoming();
+}
+</script>
