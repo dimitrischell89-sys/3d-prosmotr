@@ -99,9 +99,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Geist,system-u
       <label>Поддержки<select id="cSup"><option value="0">нет</option><option value="0.1" selected>немного (+10%)</option><option value="0.25">много (+25%)</option></select></label>
       <label>Количество, шт<input id="cQty" type="number" inputmode="numeric" value="1" min="1"></label>
       <label>Ставка принтера, €/ч<input id="cRate" type="number" inputmode="decimal" value="3" step="0.5"></label>
-      <label>Подготовка, €<input id="cSetup" type="number" inputmode="decimal" value="15" step="1"></label>
-      <label>Наценка, %<input id="cMargin" type="number" inputmode="numeric" value="30"></label>
-      <label>НДС, %<input id="cVat" type="number" inputmode="numeric" value="19"></label>
+      <label>Подготовка, €<input id="cSetup" type="number" inputmode="decimal" value="0" step="1"></label>
+      <label>Наценка, %<input id="cMargin" type="number" inputmode="numeric" value="0"></label>
+      <label>НДС, %<input id="cVat" type="number" inputmode="numeric" value="0"></label>
       <label>Масштаб, %<input id="cScale" type="number" inputmode="numeric" value="100" min="1"></label>
     </div>
     <p class="note">Оценка ±25%: время и вес считаются по объёму и площади модели, без настоящей нарезки. Точные цифры даёт нарезка в Bambu Studio. Стол H2C ≈ 330 × 320 × 325 мм.</p>
@@ -476,7 +476,7 @@ const MATS = [
 const FLOW = {0.08: 3.5, 0.12: 6, 0.16: 8.5, 0.2: 11, 0.24: 13, 0.28: 15}; // effective mm³/s on PLA, Bambu standard profiles
 const cIds = ['cMat','cKg','cLh','cInf','cWall','cSup','cQty','cRate','cSetup','cMargin','cVat','cScale'];
 $('cMat').innerHTML = MATS.map((m, i) => '<option value="' + i + '">' + m.n + '</option>').join('');
-try { const sv = JSON.parse(localStorage.getItem('calc') || '{}'); for (const k of cIds) if (sv[k] != null) $(k).value = sv[k]; } catch (e) {}
+try { const sv = JSON.parse(localStorage.getItem('calc2') || '{}'); for (const k of cIds) if (sv[k] != null) $(k).value = sv[k]; } catch (e) {}
 if (!$('cKg').value) $('cKg').value = MATS[+$('cMat').value].kg;
 const eur = v => v.toLocaleString('de-DE', {style: 'currency', currency: 'EUR'});
 const hm = h => { const t = Math.round(h * 60); return Math.floor(t / 60) + ' ч ' + String(t % 60).padStart(2, '0') + ' мин'; };
@@ -508,16 +508,16 @@ function calc() {
     row('Пластик', nf(gTotal, 0) + ' г · ' + eur(matCost)) +
     row('Время печати', hm(hours)) +
     row('Работа принтера', eur(machine)) +
-    row('Подготовка', eur(v('cSetup'))) +
-    row('Нетто', eur(net)) +
-    row('НДС ' + nf(v('cVat'), 0) + '%', eur(gross - net)) +
+    (v('cSetup') ? row('Подготовка', eur(v('cSetup'))) : '') +
+    (v('cMargin') ? row('Наценка ' + nf(v('cMargin'), 0) + '%', eur(net - net / (1 + v('cMargin') / 100))) : '') +
+    (v('cVat') ? row('Нетто', eur(net)) + row('НДС ' + nf(v('cVat'), 0) + '%', eur(gross - net)) : '') +
     row('Итого', eur(gross), 'total') +
     (qty > 1 ? row('За штуку', eur(gross / qty)) : '');
   calcText = ['3D-Druck: ' + cur.name, 'Material: ' + mat.n + ', Schichthöhe ' + lh + ' mm, Füllung ' + v('cInf') + ' %',
     'Abmessungen: ' + fmtLen(cur.x * k) + ' × ' + fmtLen(cur.y * k) + ' × ' + fmtLen(z) + ' mm', 'Menge: ' + qty + ' Stk.',
     'Materialverbrauch ca. ' + nf(gTotal, 0) + ' g, Druckzeit ca. ' + hm(hours).replace(' ч ', ' h ').replace(' мин', ' min'),
-    'Netto: ' + eur(net), 'MwSt. ' + nf(v('cVat'), 0) + ' %: ' + eur(gross - net), 'Gesamt: ' + eur(gross)].join('\n');
-  try { const sv = {}; for (const id of cIds) sv[id] = $(id).value; localStorage.setItem('calc', JSON.stringify(sv)); } catch (e) {}
+    ...(v('cVat') ? ['Netto: ' + eur(net), 'MwSt. ' + nf(v('cVat'), 0) + ' %: ' + eur(gross - net)] : []), 'Gesamt: ' + eur(gross)].join('\n');
+  try { const sv = {}; for (const id of cIds) sv[id] = $(id).value; localStorage.setItem('calc2', JSON.stringify(sv)); } catch (e) {}
 }
 cIds.forEach(id => $(id).addEventListener('input', calc));
 $('cMat').addEventListener('change', () => { $('cKg').value = MATS[+$('cMat').value].kg; calc(); });
