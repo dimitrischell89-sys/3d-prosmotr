@@ -242,6 +242,22 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface
+        public String dlInfo() { return downloads.info(); }
+
+        @JavascriptInterface
+        public void dlAsk() { runOnUiThread(new Runnable() { public void run() { downloads.askAccess(true); } }); }
+
+        @JavascriptInterface
+        public boolean dlOpen(String path) {
+            File f = new File(path);
+            if (!f.isFile()) return false;
+            downloads.markSeen(f);
+            incoming = Uri.fromFile(f);
+            incomingName = f.getName();
+            return true;
+        }
+
+        @JavascriptInterface
         public boolean hasIncoming() { return incoming != null; }
 
         @JavascriptInterface

@@ -18,7 +18,7 @@ import java.util.zip.ZipFile;
 
 /** Picks up a model the user just saved to Downloads (e.g. from the Claude viewer) and opens it. */
 class Downloads {
-    private static final long FRESH = 15 * 60 * 1000L;
+    private static final long FRESH = 30 * 60 * 1000L;
     private static final String MODEL = ".*\\.(stl|3mf|step|stp|iges|igs)$";
     private final Activity act;
 
@@ -70,6 +70,57 @@ class Downloads {
         File best = null;
         best = scan(dir, now, seen, best, 0);
         return best;
+    }
+
+    /** Diagnostics + recent models for the in-app "Downloads" panel. */
+    String info() {
+        try {
+            org.json.JSONObject o = new org.json.JSONObject();
+            o.put("sdk", Build.VERSION.SDK_INT);
+            o.put("access", hasAccess());
+            File dl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+            o.put("dir", dl.getAbsolutePath());
+            o.put("seen", act.getSharedPreferences("dl", 0).getString("seen", ""));
+            java.util.ArrayList<File> models = new java.util.ArrayList<>(), any = new java.util.ArrayList<>();
+            long since = System.currentTimeMillis() - 14L * 24 * 3600 * 1000;
+            collect(dl, 0, 2, since, models, any);
+            collect(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), 0, 1, since, models, any);
+            collect(Environment.getExternalStorageDirectory(), 0, 0, since, models, any);
+            java.util.Comparator<File> byTime = new java.util.Comparator<File>() {
+                public int compare(File a, File b) { return Long.compare(b.lastModified(), a.lastModified()); }
+            };
+            java.util.Collections.sort(models, byTime);
+            java.util.Collections.sort(any, byTime);
+            o.put("models", arr(models, 30));
+            o.put("recent", arr(any, 6));
+            return o.toString();
+        } catch (Exception e) {
+            return "{\"error\":\"" + String.valueOf(e).replace("\"", "'") + "\"}";
+        }
+    }
+
+    private static org.json.JSONArray arr(java.util.List<File> l, int max) throws Exception {
+        org.json.JSONArray a = new org.json.JSONArray();
+        for (int i = 0; i < l.size() && i < max; i++) {
+            File f = l.get(i);
+            org.json.JSONObject j = new org.json.JSONObject();
+            j.put("name", f.getName()); j.put("path", f.getAbsolutePath()); j.put("mtime", f.lastModified()); j.put("size", f.length());
+            a.put(j);
+        }
+        return a;
+    }
+
+    private void collect(File dir, int depth, int max, long since, java.util.List<File> models, java.util.List<File> any) {
+        File[] list = dir == null ? null : dir.listFiles();
+        if (list == null) return;
+        for (File f : list) {
+            if (f.getName().startsWith(".")) continue;
+            if (f.isDirectory()) { if (depth < max && !f.getName().equals("Android")) collect(f, depth + 1, max, since, models, any); continue; }
+            if (f.lastModified() < since) continue;
+            any.add(f);
+            String n = f.getName().toLowerCase(Locale.ROOT);
+            if (isModelName(n) || (n.endsWith(".zip") && zipHasModel(f))) models.add(f);
+        }
     }
 
     void markSeen(File f) {
