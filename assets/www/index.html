@@ -46,6 +46,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Geist,system-u
 .cact{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
 .cact button{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font:500 15px Geist,system-ui,sans-serif}
 .cact button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.saved{font-size:13px;margin:-8px 0 14px;color:var(--mute)}
+.saved.dirty{color:#d13a00}
+.saved.ok{color:#1f8a4c}
 .note{font-size:12px;color:var(--mute);margin-top:12px}
 .stage{position:relative;flex:1;min-height:0;touch-action:none}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -90,7 +93,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Geist,system-u
     <h2 data-i18n="calcTitle">Расчёт для Angebot</h2>
     <p class="sub" id="calcModel">Примерная оценка по геометрии, H2C, без нарезки</p>
     <div class="res" id="cRes"></div>
-    <div class="cact"><button class="pri" id="cCopy" data-i18n="copy">Скопировать текст</button><button id="cClose" data-i18n="close">Закрыть</button></div>
+    <div class="cact"><button class="pri" id="cCopy" data-i18n="copy">Скопировать текст</button><button id="cSave" data-i18n="save">Сохранить настройки</button><button id="cClose" data-i18n="close">Закрыть</button></div>
+    <p class="saved" id="cSaved"></p>
     <div class="cgrid">
       <label><span data-i18n="material">Материал</span><select id="cMat"></select></label>
       <label><span data-i18n="kg">Цена пластика, €/кг</span><input id="cKg" type="number" inputmode="decimal" step="0.5"></label>
@@ -150,9 +154,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Geist,system-u
 {
 const $ = id => document.getElementById(id);
 const I18N = {
- ru: {sampleName:'Пример: кронштейн', openHint:'Откройте свой STL, 3MF, STEP или IGES', models:'Модели', open:'Открыть файл', calcTitle:'Расчёт для Angebot', calcSub:'Примерная оценка по геометрии, H2C, без нарезки', copy:'Скопировать текст (DE)', copied:'Скопировано', copyFail:'Не удалось скопировать', close:'Закрыть', material:'Материал', kg:'Цена пластика, €/кг', layer:'Слой, мм', infill:'Заполнение, %', walls:'Стенки, шт', supports:'Поддержки', supNone:'нет', supSome:'немного (+10%)', supMany:'много (+25%)', qty:'Количество, шт', rate:'Ставка принтера, €/ч', setup:'Подготовка, €', margin:'Наценка, %', vat:'НДС, %', scale:'Масштаб, %', note:'Оценка ±25%: время и вес считаются по объёму и площади модели, без настоящей нарезки. Точные цифры даёт нарезка в Bambu Studio. Стол H2C ≈ 330 × 320 × 325 мм.', libTitle:'Модели проекта', libNote:'Новые модели из чатов проекта появляются здесь. У каждой своя ссылка.', hint:'1 палец: вращать · 2 пальца: масштаб и сдвиг', drop:'Отпустите файл', loading:'Загрузка…', dimX:'X, длина', dimY:'Y, ширина', dimZ:'Z, высота', iso:'Изометрия', top:'Сверху', front:'Спереди', right:'Справа', wire:'Каркас', edges:'Рёбра', section:'Сечение', grid:'Сетка', calcBtn:'€ Расчёт', version:'Версия', cutLabel:'Срез по Z', mm:'мм', cm3:'см³', mm3:'мм³', cm2:'см²', mm2:'мм²', MB:'МБ', KB:'КБ', g:'г', h:'ч', min:'мин', tris:'Треугольников', volume:'Объём', area:'Площадь', bodies:'Тел', errNoTris:'В файле не нашлось треугольников', errStep:'Не удалось загрузить модуль STEP', loadingStep:'Загружаю модуль STEP (≈7 МБ, один раз)…', meshing:'Строю сетку из CAD-модели…', errNoGeom:'Не удалось прочитать файл: геометрия не найдена', reading:'Читаю файл…', openFail:'Не получилось открыть: ', unknownErr:'неизвестная ошибка', fileUnavail:'файл недоступен', tooBig:'Деталь больше стола H2C (≈330 × 320 × 325 мм): нужно резать на части или повернуть.', plastic:'Пластик', time:'Время печати', machine:'Работа принтера', setupRow:'Подготовка', marginRow:'Наценка', net:'Нетто', vatRow:'НДС', total:'Итого', perPiece:'За штуку'},
- de: {sampleName:'Beispiel: Winkel', openHint:'Öffnen Sie eine STL-, 3MF-, STEP- oder IGES-Datei', models:'Modelle', open:'Datei öffnen', calcTitle:'Kalkulation fürs Angebot', calcSub:'Grobe Schätzung aus der Geometrie, H2C, ohne Slicing', copy:'Angebotstext kopieren', copied:'Kopiert', copyFail:'Kopieren fehlgeschlagen', close:'Schließen', material:'Material', kg:'Filamentpreis, €/kg', layer:'Schichthöhe, mm', infill:'Füllung, %', walls:'Wände', supports:'Stützen', supNone:'keine', supSome:'wenige (+10 %)', supMany:'viele (+25 %)', qty:'Menge, Stk.', rate:'Maschinensatz, €/h', setup:'Rüstkosten, €', margin:'Aufschlag, %', vat:'MwSt., %', scale:'Skalierung, %', note:'Schätzung ±25 %: Zeit und Gewicht werden aus Volumen und Oberfläche berechnet, ohne echtes Slicing. Genaue Werte liefert Bambu Studio. Bauraum H2C ≈ 330 × 320 × 325 mm.', libTitle:'Projektmodelle', libNote:'Neue Modelle aus den Projekt-Chats erscheinen hier. Jedes hat einen eigenen Link.', hint:'1 Finger: drehen · 2 Finger: zoomen und verschieben', drop:'Datei hier ablegen', loading:'Lädt…', dimX:'X, Länge', dimY:'Y, Breite', dimZ:'Z, Höhe', iso:'Isometrie', top:'Oben', front:'Vorne', right:'Rechts', wire:'Drahtgitter', edges:'Kanten', section:'Schnitt', grid:'Raster', calcBtn:'€ Kalkulation', version:'Version', cutLabel:'Schnitt Z', mm:'mm', cm3:'cm³', mm3:'mm³', cm2:'cm²', mm2:'mm²', MB:'MB', KB:'KB', g:'g', h:'h', min:'min', tris:'Dreiecke', volume:'Volumen', area:'Fläche', bodies:'Körper', errNoTris:'Keine Dreiecke in der Datei gefunden', errStep:'STEP-Modul konnte nicht geladen werden', loadingStep:'Lade STEP-Modul (≈7 MB, einmalig)…', meshing:'Erzeuge Netz aus dem CAD-Modell…', errNoGeom:'Datei nicht lesbar: keine Geometrie gefunden', reading:'Lese Datei…', openFail:'Öffnen fehlgeschlagen: ', unknownErr:'unbekannter Fehler', fileUnavail:'Datei nicht verfügbar', tooBig:'Teil ist größer als der H2C-Bauraum (≈330 × 320 × 325 mm): teilen oder drehen.', plastic:'Filament', time:'Druckzeit', machine:'Maschinenzeit', setupRow:'Rüstkosten', marginRow:'Aufschlag', net:'Netto', vatRow:'MwSt.', total:'Gesamt', perPiece:'Pro Stück'},
- en: {sampleName:'Sample: bracket', openHint:'Open an STL, 3MF, STEP or IGES file', models:'Models', open:'Open file', calcTitle:'Quote estimate', calcSub:'Rough estimate from geometry, H2C, no slicing', copy:'Copy quote text (DE)', copied:'Copied', copyFail:'Copy failed', close:'Close', material:'Material', kg:'Filament price, €/kg', layer:'Layer height, mm', infill:'Infill, %', walls:'Walls', supports:'Supports', supNone:'none', supSome:'some (+10%)', supMany:'many (+25%)', qty:'Quantity', rate:'Printer rate, €/h', setup:'Setup, €', margin:'Markup, %', vat:'VAT, %', scale:'Scale, %', note:'Estimate ±25%: time and weight come from the model volume and surface, without real slicing. Bambu Studio gives exact figures. H2C build volume ≈ 330 × 320 × 325 mm.', libTitle:'Project models', libNote:'New models from the project chats appear here. Each has its own link.', hint:'1 finger: rotate · 2 fingers: zoom and pan', drop:'Drop the file', loading:'Loading…', dimX:'X, length', dimY:'Y, width', dimZ:'Z, height', iso:'Isometric', top:'Top', front:'Front', right:'Right', wire:'Wireframe', edges:'Edges', section:'Section', grid:'Grid', calcBtn:'€ Quote', version:'Version', cutLabel:'Section Z', mm:'mm', cm3:'cm³', mm3:'mm³', cm2:'cm²', mm2:'mm²', MB:'MB', KB:'KB', g:'g', h:'h', min:'min', tris:'Triangles', volume:'Volume', area:'Area', bodies:'Bodies', errNoTris:'No triangles found in the file', errStep:'Could not load the STEP module', loadingStep:'Loading STEP module (≈7 MB, once)…', meshing:'Building mesh from the CAD model…', errNoGeom:'Could not read the file: no geometry found', reading:'Reading file…', openFail:'Could not open: ', unknownErr:'unknown error', fileUnavail:'file unavailable', tooBig:'Part is larger than the H2C build volume (≈330 × 320 × 325 mm): split or rotate it.', plastic:'Filament', time:'Print time', machine:'Machine time', setupRow:'Setup', marginRow:'Markup', net:'Net', vatRow:'VAT', total:'Total', perPiece:'Per piece'}
+ ru: {sampleName:'Пример: кронштейн', openHint:'Откройте свой STL, 3MF, STEP или IGES', models:'Модели', open:'Открыть файл', calcTitle:'Расчёт для Angebot', calcSub:'Примерная оценка по геометрии, H2C, без нарезки', copy:'Скопировать текст (DE)', copied:'Скопировано', copyFail:'Не удалось скопировать', close:'Закрыть', material:'Материал', kg:'Цена пластика, €/кг', layer:'Слой, мм', infill:'Заполнение, %', walls:'Стенки, шт', supports:'Поддержки', supNone:'нет', supSome:'немного (+10%)', supMany:'много (+25%)', qty:'Количество, шт', rate:'Ставка принтера, €/ч', setup:'Подготовка, €', margin:'Наценка, %', vat:'НДС, %', scale:'Масштаб, %', note:'Оценка ±25%: время и вес считаются по объёму и площади модели, без настоящей нарезки. Точные цифры даёт нарезка в Bambu Studio. Стол H2C ≈ 330 × 320 × 325 мм.', libTitle:'Модели проекта', libNote:'Новые модели из чатов проекта появляются здесь. У каждой своя ссылка.', hint:'1 палец: вращать · 2 пальца: масштаб и сдвиг', drop:'Отпустите файл', loading:'Загрузка…', dimX:'X, длина', dimY:'Y, ширина', dimZ:'Z, высота', iso:'Изометрия', top:'Сверху', front:'Спереди', right:'Справа', wire:'Каркас', edges:'Рёбра', section:'Сечение', grid:'Сетка', calcBtn:'€ Расчёт', save:'Сохранить настройки', savedOk:'Сохранено. Эти настройки будут применяться всегда, пока вы их не поменяете.', savedAt:'Используются ваши сохранённые настройки.', dirty:'Есть несохранённые изменения.', saveFail:'Не удалось сохранить.', version:'Версия', cutLabel:'Срез по Z', mm:'мм', cm3:'см³', mm3:'мм³', cm2:'см²', mm2:'мм²', MB:'МБ', KB:'КБ', g:'г', h:'ч', min:'мин', tris:'Треугольников', volume:'Объём', area:'Площадь', bodies:'Тел', errNoTris:'В файле не нашлось треугольников', errStep:'Не удалось загрузить модуль STEP', loadingStep:'Загружаю модуль STEP (≈7 МБ, один раз)…', meshing:'Строю сетку из CAD-модели…', errNoGeom:'Не удалось прочитать файл: геометрия не найдена', reading:'Читаю файл…', openFail:'Не получилось открыть: ', unknownErr:'неизвестная ошибка', fileUnavail:'файл недоступен', tooBig:'Деталь больше стола H2C (≈330 × 320 × 325 мм): нужно резать на части или повернуть.', plastic:'Пластик', time:'Время печати', machine:'Работа принтера', setupRow:'Подготовка', marginRow:'Наценка', net:'Нетто', vatRow:'НДС', total:'Итого', perPiece:'За штуку'},
+ de: {sampleName:'Beispiel: Winkel', openHint:'Öffnen Sie eine STL-, 3MF-, STEP- oder IGES-Datei', models:'Modelle', open:'Datei öffnen', calcTitle:'Kalkulation fürs Angebot', calcSub:'Grobe Schätzung aus der Geometrie, H2C, ohne Slicing', copy:'Angebotstext kopieren', copied:'Kopiert', copyFail:'Kopieren fehlgeschlagen', close:'Schließen', material:'Material', kg:'Filamentpreis, €/kg', layer:'Schichthöhe, mm', infill:'Füllung, %', walls:'Wände', supports:'Stützen', supNone:'keine', supSome:'wenige (+10 %)', supMany:'viele (+25 %)', qty:'Menge, Stk.', rate:'Maschinensatz, €/h', setup:'Rüstkosten, €', margin:'Aufschlag, %', vat:'MwSt., %', scale:'Skalierung, %', note:'Schätzung ±25 %: Zeit und Gewicht werden aus Volumen und Oberfläche berechnet, ohne echtes Slicing. Genaue Werte liefert Bambu Studio. Bauraum H2C ≈ 330 × 320 × 325 mm.', libTitle:'Projektmodelle', libNote:'Neue Modelle aus den Projekt-Chats erscheinen hier. Jedes hat einen eigenen Link.', hint:'1 Finger: drehen · 2 Finger: zoomen und verschieben', drop:'Datei hier ablegen', loading:'Lädt…', dimX:'X, Länge', dimY:'Y, Breite', dimZ:'Z, Höhe', iso:'Isometrie', top:'Oben', front:'Vorne', right:'Rechts', wire:'Drahtgitter', edges:'Kanten', section:'Schnitt', grid:'Raster', calcBtn:'€ Kalkulation', save:'Einstellungen speichern', savedOk:'Gespeichert. Diese Einstellungen gelten, bis Sie sie ändern.', savedAt:'Ihre gespeicherten Einstellungen werden verwendet.', dirty:'Ungespeicherte Änderungen.', saveFail:'Speichern fehlgeschlagen.', version:'Version', cutLabel:'Schnitt Z', mm:'mm', cm3:'cm³', mm3:'mm³', cm2:'cm²', mm2:'mm²', MB:'MB', KB:'KB', g:'g', h:'h', min:'min', tris:'Dreiecke', volume:'Volumen', area:'Fläche', bodies:'Körper', errNoTris:'Keine Dreiecke in der Datei gefunden', errStep:'STEP-Modul konnte nicht geladen werden', loadingStep:'Lade STEP-Modul (≈7 MB, einmalig)…', meshing:'Erzeuge Netz aus dem CAD-Modell…', errNoGeom:'Datei nicht lesbar: keine Geometrie gefunden', reading:'Lese Datei…', openFail:'Öffnen fehlgeschlagen: ', unknownErr:'unbekannter Fehler', fileUnavail:'Datei nicht verfügbar', tooBig:'Teil ist größer als der H2C-Bauraum (≈330 × 320 × 325 mm): teilen oder drehen.', plastic:'Filament', time:'Druckzeit', machine:'Maschinenzeit', setupRow:'Rüstkosten', marginRow:'Aufschlag', net:'Netto', vatRow:'MwSt.', total:'Gesamt', perPiece:'Pro Stück'},
+ en: {sampleName:'Sample: bracket', openHint:'Open an STL, 3MF, STEP or IGES file', models:'Models', open:'Open file', calcTitle:'Quote estimate', calcSub:'Rough estimate from geometry, H2C, no slicing', copy:'Copy quote text (DE)', copied:'Copied', copyFail:'Copy failed', close:'Close', material:'Material', kg:'Filament price, €/kg', layer:'Layer height, mm', infill:'Infill, %', walls:'Walls', supports:'Supports', supNone:'none', supSome:'some (+10%)', supMany:'many (+25%)', qty:'Quantity', rate:'Printer rate, €/h', setup:'Setup, €', margin:'Markup, %', vat:'VAT, %', scale:'Scale, %', note:'Estimate ±25%: time and weight come from the model volume and surface, without real slicing. Bambu Studio gives exact figures. H2C build volume ≈ 330 × 320 × 325 mm.', libTitle:'Project models', libNote:'New models from the project chats appear here. Each has its own link.', hint:'1 finger: rotate · 2 fingers: zoom and pan', drop:'Drop the file', loading:'Loading…', dimX:'X, length', dimY:'Y, width', dimZ:'Z, height', iso:'Isometric', top:'Top', front:'Front', right:'Right', wire:'Wireframe', edges:'Edges', section:'Section', grid:'Grid', calcBtn:'€ Quote', save:'Save settings', savedOk:'Saved. These settings apply until you change them.', savedAt:'Your saved settings are in use.', dirty:'Unsaved changes.', saveFail:'Could not save.', version:'Version', cutLabel:'Section Z', mm:'mm', cm3:'cm³', mm3:'mm³', cm2:'cm²', mm2:'mm²', MB:'MB', KB:'KB', g:'g', h:'h', min:'min', tris:'Triangles', volume:'Volume', area:'Area', bodies:'Bodies', errNoTris:'No triangles found in the file', errStep:'Could not load the STEP module', loadingStep:'Loading STEP module (≈7 MB, once)…', meshing:'Building mesh from the CAD model…', errNoGeom:'Could not read the file: no geometry found', reading:'Reading file…', openFail:'Could not open: ', unknownErr:'unknown error', fileUnavail:'file unavailable', tooBig:'Part is larger than the H2C build volume (≈330 × 320 × 325 mm): split or rotate it.', plastic:'Filament', time:'Print time', machine:'Machine time', setupRow:'Setup', marginRow:'Markup', net:'Net', vatRow:'VAT', total:'Total', perPiece:'Per piece'}
 };
 let LANG = 'ru';
 try { LANG = localStorage.getItem('lang') || ''; } catch (e) { LANG = ''; }
@@ -502,7 +506,6 @@ const MATS = [
 const FLOW = {0.08: 3.5, 0.12: 6, 0.16: 8.5, 0.2: 11, 0.24: 13, 0.28: 15}; // effective mm³/s on PLA, Bambu standard profiles
 const cIds = ['cMat','cKg','cLh','cInf','cWall','cSup','cQty','cRate','cSetup','cMargin','cVat','cScale'];
 $('cMat').innerHTML = MATS.map((m, i) => '<option value="' + i + '">' + m.n + '</option>').join('');
-try { const sv = JSON.parse(localStorage.getItem('calc2') || '{}'); for (const k of cIds) if (sv[k] != null) $(k).value = sv[k]; } catch (e) {}
 if (!$('cKg').value) $('cKg').value = MATS[+$('cMat').value].kg;
 const eur = v => v.toLocaleString('de-DE', {style: 'currency', currency: 'EUR'});
 const hm = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + ' ' + t('h') + ' ' + String(m % 60).padStart(2, '0') + ' ' + t('min'); };
@@ -543,13 +546,14 @@ function calc() {
     'Abmessungen: ' + fmtLen(cur.x * k) + ' × ' + fmtLen(cur.y * k) + ' × ' + fmtLen(z) + ' mm', 'Menge: ' + qty + ' Stk.',
     'Materialverbrauch ca. ' + Math.round(gTotal) + ' g, Druckzeit ca. ' + Math.floor(Math.round(hours * 60) / 60) + ' h ' + String(Math.round(hours * 60) % 60).padStart(2, '0') + ' min',
     ...(v('cVat') ? ['Netto: ' + eur(net), 'MwSt. ' + nf(v('cVat'), 0) + ' %: ' + eur(gross - net)] : []), 'Gesamt: ' + eur(gross)].join('\n');
-  try { const sv = {}; for (const id of cIds) sv[id] = $(id).value; localStorage.setItem('calc2', JSON.stringify(sv)); } catch (e) {}
+  markDirty();
 }
 cIds.forEach(id => $(id).addEventListener('input', calc));
 $('lang').onchange = () => {
   LANG = $('lang').value;
   try { localStorage.setItem('lang', LANG); } catch (e) {}
   applyI18n(); renderInfo();
+  if ($('cSaved').dataset.k) status($('cSaved').dataset.k, $('cSaved').className.replace('saved', '').trim());
   if (cur && info && info.name == null) cur.name = t('sampleName');
   if (!$('calc').hidden) calc();
   if (typeof renderLib === 'function' && lib.length) renderLib();
@@ -559,6 +563,62 @@ $('lang').onchange = () => {
 $('cMat').addEventListener('change', () => { $('cKg').value = MATS[+$('cMat').value].kg; calc(); });
 $('calcBtn').onclick = () => { $('lib').hidden = true; $('calc').hidden = false; calc(); };
 $('cClose').onclick = () => { $('calc').hidden = true; };
+/* ---------- saved settings: applied on every start until changed ---------- */
+let savedSnap = null, dbRef = null;
+function collect() {
+  const calcV = {}; for (const id of cIds) calcV[id] = $(id).value;
+  const on = id => $(id).getAttribute('aria-pressed') === 'true';
+  return {v: 1, lang: LANG, calc: calcV, view: {grid: on('gridBtn'), edges: on('edges'), wire: on('wire')}};
+}
+function applySettings(st) {
+  if (!st || typeof st !== 'object') return;
+  if (st.calc) for (const id of cIds) if (st.calc[id] != null) $(id).value = st.calc[id];
+  if (st.lang && I18N[st.lang] && st.lang !== LANG) { $('lang').value = st.lang; $('lang').onchange(); }
+  if (st.view) for (const [id, key] of [['gridBtn', 'grid'], ['edges', 'edges'], ['wire', 'wire']]) {
+    const b = $(id); if (typeof st.view[key] === 'boolean' && (b.getAttribute('aria-pressed') === 'true') !== st.view[key]) b.click();
+  }
+  savedSnap = JSON.stringify({...st, lang: undefined});
+  if (!$('calc').hidden) calc();
+  status('savedAt', 'ok');
+}
+function status(key, cls) { const el = $('cSaved'); el.textContent = key ? t(key) : ''; el.className = 'saved' + (cls ? ' ' + cls : ''); el.dataset.k = key || ''; }
+function markDirty() {
+  if (savedSnap == null) return;
+  const now = JSON.stringify({...collect(), lang: undefined});
+  if (now !== savedSnap) status('dirty', 'dirty'); else if ($('cSaved').dataset.k === 'dirty') status('savedAt', 'ok');
+}
+async function saveSettings() {
+  const st = collect(), json = JSON.stringify(st);
+  let ok = false;
+  try { localStorage.setItem('settings', json); ok = true; } catch (e) {}
+  try { if (window.AndroidBridge && AndroidBridge.saveSettings) { AndroidBridge.saveSettings(json); ok = true; } } catch (e) {}
+  try { if (dbRef) { await dbRef.set(st); ok = true; } } catch (e) {}
+  savedSnap = JSON.stringify({...st, lang: undefined});
+  status(ok ? 'savedOk' : 'saveFail', ok ? 'ok' : 'dirty');
+}
+$('cSave').onclick = saveSettings;
+['gridBtn', 'edges', 'wire'].forEach(id => $(id).addEventListener('click', () => setTimeout(markDirty, 0)));
+// 1) local copy (instant), 2) Android app storage, 3) account storage in the Claude viewer
+(() => {
+  let st = null;
+  try { st = JSON.parse(localStorage.getItem('settings') || 'null'); } catch (e) {}
+  if (!st) { try { const old = JSON.parse(localStorage.getItem('calc2') || 'null'); if (old) st = {calc: old}; } catch (e) {} }
+  try { if (window.AndroidBridge && AndroidBridge.loadSettings) { const a = AndroidBridge.loadSettings(); if (a) st = JSON.parse(a); } } catch (e) {}
+  if (st) applySettings(st);
+})();
+(async () => {
+  try {
+    if (!window.claude || !claude.use) return;
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !user) return;
+    const uid = await user.id();
+    if (!uid) return;
+    dbRef = db.doc('data/users/' + uid + '/settings');
+    const snap = await dbRef.get();
+    if (snap.exists) { const st = snap.data(); applySettings(st); try { localStorage.setItem('settings', JSON.stringify(st)); } catch (e) {} }
+  } catch (e) { dbRef = dbRef || null; }
+})();
+
 $('cCopy').onclick = async () => {
   try { await navigator.clipboard.writeText(calcText); $('cCopy').textContent = t('copied'); }
   catch (e) { $('cCopy').textContent = t('copyFail'); }

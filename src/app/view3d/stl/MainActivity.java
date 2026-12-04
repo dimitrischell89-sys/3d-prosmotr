@@ -185,6 +185,16 @@ public class MainActivity extends Activity {
         public String incomingName() { return incomingName; }
 
         @JavascriptInterface
+        public void saveSettings(String json) {
+            getSharedPreferences("settings", MODE_PRIVATE).edit().putString("json", json).commit();
+        }
+
+        @JavascriptInterface
+        public String loadSettings() {
+            return getSharedPreferences("settings", MODE_PRIVATE).getString("json", null);
+        }
+
+        @JavascriptInterface
         public String version() { return updater.current(); }
 
         @JavascriptInterface
