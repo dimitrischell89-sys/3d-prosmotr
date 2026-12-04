@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">3D Просмотр</string>
+  <string name="open_with">Открыть в 3D Просмотр</string>
+  <string name="choose_model">Выберите 3D-модель</string>
+  <string name="up_to_date">У вас последняя версия %1$s</string>
+  <string name="check_failed">Не удалось проверить обновления</string>
+  <string name="update_available">Доступна версия %1$s</string>
+  <string name="install_q">Установить обновление?</string>
+  <string name="update_btn">Обновить</string>
+  <string name="later_btn">Позже</string>
+  <string name="downloading">Скачиваю обновление…</string>
+  <string name="download_error">Ошибка загрузки: %1$s</string>
+  <string name="not_installed">Обновление не установлено</string>
+</resources>

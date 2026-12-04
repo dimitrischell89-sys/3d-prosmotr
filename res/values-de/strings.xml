@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">3D-Betrachter</string>
+  <string name="open_with">Mit 3D-Betrachter öffnen</string>
+  <string name="choose_model">3D-Modell auswählen</string>
+  <string name="up_to_date">Sie haben die neueste Version %1$s</string>
+  <string name="check_failed">Updates konnten nicht geprüft werden</string>
+  <string name="update_available">Version %1$s ist verfügbar</string>
+  <string name="install_q">Update installieren?</string>
+  <string name="update_btn">Aktualisieren</string>
+  <string name="later_btn">Später</string>
+  <string name="downloading">Update wird geladen…</string>
+  <string name="download_error">Download fehlgeschlagen: %1$s</string>
+  <string name="not_installed">Update nicht installiert</string>
+</resources>

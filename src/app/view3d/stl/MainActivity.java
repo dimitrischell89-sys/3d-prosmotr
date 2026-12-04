@@ -71,7 +71,7 @@ public class MainActivity extends Activity {
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("*/*");
                 try {
-                    startActivityForResult(Intent.createChooser(i, "Выберите 3D-модель"), PICK);
+                    startActivityForResult(Intent.createChooser(i, getString(R.string.choose_model)), PICK);
                 } catch (ActivityNotFoundException e) {
                     chooser = null;
                     return false;

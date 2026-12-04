@@ -70,6 +70,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Geist,system-u
 .tools::-webkit-scrollbar{display:none}
 .tools button{flex:none;height:40px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font:500 14px Geist,system-ui,sans-serif;cursor:pointer}
 .tools button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.tools select{flex:none;height:40px;padding:0 8px;border-radius:9px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font:500 14px Geist,system-ui,sans-serif}
 .tools .sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
 .cut{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--mute)}
 .cut input{flex:1;accent-color:var(--acc);height:32px}
@@ -78,65 +79,66 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Geist,system-u
 </style>
 
 <header class="top">
-  <div class="name"><b id="fname">Пример: кронштейн</b><span id="fmeta">Откройте STL, 3MF, STEP или IGES с телефона</span></div>
-  <button class="libBtn" id="libBtn" hidden>Модели</button>
-  <button class="open" id="openBtn">Открыть файл</button>
+  <div class="name"><b id="fname"></b><span id="fmeta"></span></div>
+  <button class="libBtn" id="libBtn" hidden data-i18n="models">Модели</button>
+  <button class="open" id="openBtn" data-i18n="open">Открыть файл</button>
   <input type="file" id="file" hidden>
 </header>
 
 <main class="stage" id="stage">
   <section class="calc" id="calc" hidden>
-    <h2>Расчёт для Angebot</h2>
+    <h2 data-i18n="calcTitle">Расчёт для Angebot</h2>
     <p class="sub" id="calcModel">Примерная оценка по геометрии, H2C, без нарезки</p>
     <div class="res" id="cRes"></div>
-    <div class="cact"><button class="pri" id="cCopy">Скопировать текст</button><button id="cClose">Закрыть</button></div>
+    <div class="cact"><button class="pri" id="cCopy" data-i18n="copy">Скопировать текст</button><button id="cClose" data-i18n="close">Закрыть</button></div>
     <div class="cgrid">
-      <label>Материал<select id="cMat"></select></label>
-      <label>Цена пластика, €/кг<input id="cKg" type="number" inputmode="decimal" step="0.5"></label>
-      <label>Слой, мм<select id="cLh"><option>0.08</option><option>0.12</option><option>0.16</option><option selected>0.20</option><option>0.24</option><option>0.28</option></select></label>
-      <label>Заполнение, %<input id="cInf" type="number" inputmode="numeric" value="15" min="0" max="100"></label>
-      <label>Стенки, шт<input id="cWall" type="number" inputmode="numeric" value="2" min="1" max="10"></label>
-      <label>Поддержки<select id="cSup"><option value="0">нет</option><option value="0.1" selected>немного (+10%)</option><option value="0.25">много (+25%)</option></select></label>
-      <label>Количество, шт<input id="cQty" type="number" inputmode="numeric" value="1" min="1"></label>
-      <label>Ставка принтера, €/ч<input id="cRate" type="number" inputmode="decimal" value="3" step="0.5"></label>
-      <label>Подготовка, €<input id="cSetup" type="number" inputmode="decimal" value="0" step="1"></label>
-      <label>Наценка, %<input id="cMargin" type="number" inputmode="numeric" value="0"></label>
-      <label>НДС, %<input id="cVat" type="number" inputmode="numeric" value="0"></label>
-      <label>Масштаб, %<input id="cScale" type="number" inputmode="numeric" value="100" min="1"></label>
+      <label><span data-i18n="material">Материал</span><select id="cMat"></select></label>
+      <label><span data-i18n="kg">Цена пластика, €/кг</span><input id="cKg" type="number" inputmode="decimal" step="0.5"></label>
+      <label><span data-i18n="layer">Слой, мм</span><select id="cLh"><option>0.08</option><option>0.12</option><option>0.16</option><option selected>0.20</option><option>0.24</option><option>0.28</option></select></label>
+      <label><span data-i18n="infill">Заполнение, %</span><input id="cInf" type="number" inputmode="numeric" value="15" min="0" max="100"></label>
+      <label><span data-i18n="walls">Стенки, шт</span><input id="cWall" type="number" inputmode="numeric" value="2" min="1" max="10"></label>
+      <label><span data-i18n="supports">Поддержки</span><select id="cSup"><option value="0" data-i18n="supNone">нет</option><option value="0.1" selected data-i18n="supSome">немного (+10%)</option><option value="0.25" data-i18n="supMany">много (+25%)</option></select></label>
+      <label><span data-i18n="qty">Количество, шт</span><input id="cQty" type="number" inputmode="numeric" value="1" min="1"></label>
+      <label><span data-i18n="rate">Ставка принтера, €/ч</span><input id="cRate" type="number" inputmode="decimal" value="3" step="0.5"></label>
+      <label><span data-i18n="setup">Подготовка, €</span><input id="cSetup" type="number" inputmode="decimal" value="0" step="1"></label>
+      <label><span data-i18n="margin">Наценка, %</span><input id="cMargin" type="number" inputmode="numeric" value="0"></label>
+      <label><span data-i18n="vat">НДС, %</span><input id="cVat" type="number" inputmode="numeric" value="0"></label>
+      <label><span data-i18n="scale">Масштаб, %</span><input id="cScale" type="number" inputmode="numeric" value="100" min="1"></label>
     </div>
-    <p class="note">Оценка ±25%: время и вес считаются по объёму и площади модели, без настоящей нарезки. Точные цифры даёт нарезка в Bambu Studio. Стол H2C ≈ 330 × 320 × 325 мм.</p>
+    <p class="note" data-i18n="note">Оценка ±25%: время и вес считаются по объёму и площади модели, без настоящей нарезки. Точные цифры даёт нарезка в Bambu Studio. Стол H2C ≈ 330 × 320 × 325 мм.</p>
   </section>
-  <nav class="lib" id="lib" hidden><h2>Модели проекта</h2><div id="libList"></div><p>Новые модели из чатов проекта появляются здесь. У каждой своя ссылка.</p></nav>
-  <div class="axes" id="hint">1 палец: вращать · 2 пальца: масштаб и сдвиг</div>
-  <div class="drop" id="drop" hidden>Отпустите файл</div>
-  <div class="busy" id="busy" hidden><div><span id="busyText">Загрузка…</span><div class="bar"><i id="busyBar"></i></div></div></div>
+  <nav class="lib" id="lib" hidden><h2 data-i18n="libTitle">Модели проекта</h2><div id="libList"></div><p data-i18n="libNote">Новые модели из чатов проекта появляются здесь. У каждой своя ссылка.</p></nav>
+  <div class="axes" id="hint" data-i18n="hint">1 палец: вращать · 2 пальца: масштаб и сдвиг</div>
+  <div class="drop" id="drop" hidden data-i18n="drop">Отпустите файл</div>
+  <div class="busy" id="busy" hidden><div><span id="busyText" data-i18n="loading">Загрузка…</span><div class="bar"><i id="busyBar"></i></div></div></div>
 </main>
 
 <section class="panel">
   <div>
     <div class="dims">
-      <div class="dim x"><small>X, длина</small><strong id="dx">–</strong></div>
-      <div class="dim y"><small>Y, ширина</small><strong id="dy">–</strong></div>
-      <div class="dim z"><small>Z, высота</small><strong id="dz">–</strong></div>
+      <div class="dim x"><small data-i18n="dimX">X, длина</small><strong id="dx">–</strong></div>
+      <div class="dim y"><small data-i18n="dimY">Y, ширина</small><strong id="dy">–</strong></div>
+      <div class="dim z"><small data-i18n="dimZ">Z, высота</small><strong id="dz">–</strong></div>
     </div>
     <div class="facts" id="facts"></div>
   </div>
   <div class="tools" id="tools">
-    <button data-view="iso">Изометрия</button>
-    <button data-view="top">Сверху</button>
-    <button data-view="front">Спереди</button>
-    <button data-view="right">Справа</button>
+    <button data-view="iso" data-i18n="iso">Изометрия</button>
+    <button data-view="top" data-i18n="top">Сверху</button>
+    <button data-view="front" data-i18n="front">Спереди</button>
+    <button data-view="right" data-i18n="right">Справа</button>
     <span class="sep"></span>
-    <button id="wire" aria-pressed="false">Каркас</button>
-    <button id="edges" aria-pressed="false">Рёбра</button>
-    <button id="cutBtn" aria-pressed="false">Сечение</button>
-    <button id="gridBtn" aria-pressed="true">Сетка</button>
+    <button id="wire" aria-pressed="false" data-i18n="wire">Каркас</button>
+    <button id="edges" aria-pressed="false" data-i18n="edges">Рёбра</button>
+    <button id="cutBtn" aria-pressed="false" data-i18n="section">Сечение</button>
+    <button id="gridBtn" aria-pressed="true" data-i18n="grid">Сетка</button>
     <span class="sep"></span>
-    <button id="calcBtn">€ Расчёт</button>
+    <button id="calcBtn" data-i18n="calcBtn">€ Расчёт</button>
     <button id="updBtn" hidden>Обновления</button>
+    <select id="lang" aria-label="Language"><option value="ru">RU</option><option value="de">DE</option><option value="en">EN</option></select>
   </div>
   <div class="cut" id="cutRow" hidden>
-    <span>Срез по Z</span><input type="range" id="cut" min="0" max="1000" value="500"><output id="cutVal"></output>
+    <span data-i18n="cutLabel">Срез по Z</span><input type="range" id="cut" min="0" max="1000" value="500"><output id="cutVal"></output>
   </div>
 </section>
 
@@ -147,6 +149,21 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Geist,system-u
 <script>
 {
 const $ = id => document.getElementById(id);
+const I18N = {
+ ru: {sampleName:'Пример: кронштейн', openHint:'Откройте свой STL, 3MF, STEP или IGES', models:'Модели', open:'Открыть файл', calcTitle:'Расчёт для Angebot', calcSub:'Примерная оценка по геометрии, H2C, без нарезки', copy:'Скопировать текст (DE)', copied:'Скопировано', copyFail:'Не удалось скопировать', close:'Закрыть', material:'Материал', kg:'Цена пластика, €/кг', layer:'Слой, мм', infill:'Заполнение, %', walls:'Стенки, шт', supports:'Поддержки', supNone:'нет', supSome:'немного (+10%)', supMany:'много (+25%)', qty:'Количество, шт', rate:'Ставка принтера, €/ч', setup:'Подготовка, €', margin:'Наценка, %', vat:'НДС, %', scale:'Масштаб, %', note:'Оценка ±25%: время и вес считаются по объёму и площади модели, без настоящей нарезки. Точные цифры даёт нарезка в Bambu Studio. Стол H2C ≈ 330 × 320 × 325 мм.', libTitle:'Модели проекта', libNote:'Новые модели из чатов проекта появляются здесь. У каждой своя ссылка.', hint:'1 палец: вращать · 2 пальца: масштаб и сдвиг', drop:'Отпустите файл', loading:'Загрузка…', dimX:'X, длина', dimY:'Y, ширина', dimZ:'Z, высота', iso:'Изометрия', top:'Сверху', front:'Спереди', right:'Справа', wire:'Каркас', edges:'Рёбра', section:'Сечение', grid:'Сетка', calcBtn:'€ Расчёт', version:'Версия', cutLabel:'Срез по Z', mm:'мм', cm3:'см³', mm3:'мм³', cm2:'см²', mm2:'мм²', MB:'МБ', KB:'КБ', g:'г', h:'ч', min:'мин', tris:'Треугольников', volume:'Объём', area:'Площадь', bodies:'Тел', errNoTris:'В файле не нашлось треугольников', errStep:'Не удалось загрузить модуль STEP', loadingStep:'Загружаю модуль STEP (≈7 МБ, один раз)…', meshing:'Строю сетку из CAD-модели…', errNoGeom:'Не удалось прочитать файл: геометрия не найдена', reading:'Читаю файл…', openFail:'Не получилось открыть: ', unknownErr:'неизвестная ошибка', fileUnavail:'файл недоступен', tooBig:'Деталь больше стола H2C (≈330 × 320 × 325 мм): нужно резать на части или повернуть.', plastic:'Пластик', time:'Время печати', machine:'Работа принтера', setupRow:'Подготовка', marginRow:'Наценка', net:'Нетто', vatRow:'НДС', total:'Итого', perPiece:'За штуку'},
+ de: {sampleName:'Beispiel: Winkel', openHint:'Öffnen Sie eine STL-, 3MF-, STEP- oder IGES-Datei', models:'Modelle', open:'Datei öffnen', calcTitle:'Kalkulation fürs Angebot', calcSub:'Grobe Schätzung aus der Geometrie, H2C, ohne Slicing', copy:'Angebotstext kopieren', copied:'Kopiert', copyFail:'Kopieren fehlgeschlagen', close:'Schließen', material:'Material', kg:'Filamentpreis, €/kg', layer:'Schichthöhe, mm', infill:'Füllung, %', walls:'Wände', supports:'Stützen', supNone:'keine', supSome:'wenige (+10 %)', supMany:'viele (+25 %)', qty:'Menge, Stk.', rate:'Maschinensatz, €/h', setup:'Rüstkosten, €', margin:'Aufschlag, %', vat:'MwSt., %', scale:'Skalierung, %', note:'Schätzung ±25 %: Zeit und Gewicht werden aus Volumen und Oberfläche berechnet, ohne echtes Slicing. Genaue Werte liefert Bambu Studio. Bauraum H2C ≈ 330 × 320 × 325 mm.', libTitle:'Projektmodelle', libNote:'Neue Modelle aus den Projekt-Chats erscheinen hier. Jedes hat einen eigenen Link.', hint:'1 Finger: drehen · 2 Finger: zoomen und verschieben', drop:'Datei hier ablegen', loading:'Lädt…', dimX:'X, Länge', dimY:'Y, Breite', dimZ:'Z, Höhe', iso:'Isometrie', top:'Oben', front:'Vorne', right:'Rechts', wire:'Drahtgitter', edges:'Kanten', section:'Schnitt', grid:'Raster', calcBtn:'€ Kalkulation', version:'Version', cutLabel:'Schnitt Z', mm:'mm', cm3:'cm³', mm3:'mm³', cm2:'cm²', mm2:'mm²', MB:'MB', KB:'KB', g:'g', h:'h', min:'min', tris:'Dreiecke', volume:'Volumen', area:'Fläche', bodies:'Körper', errNoTris:'Keine Dreiecke in der Datei gefunden', errStep:'STEP-Modul konnte nicht geladen werden', loadingStep:'Lade STEP-Modul (≈7 MB, einmalig)…', meshing:'Erzeuge Netz aus dem CAD-Modell…', errNoGeom:'Datei nicht lesbar: keine Geometrie gefunden', reading:'Lese Datei…', openFail:'Öffnen fehlgeschlagen: ', unknownErr:'unbekannter Fehler', fileUnavail:'Datei nicht verfügbar', tooBig:'Teil ist größer als der H2C-Bauraum (≈330 × 320 × 325 mm): teilen oder drehen.', plastic:'Filament', time:'Druckzeit', machine:'Maschinenzeit', setupRow:'Rüstkosten', marginRow:'Aufschlag', net:'Netto', vatRow:'MwSt.', total:'Gesamt', perPiece:'Pro Stück'},
+ en: {sampleName:'Sample: bracket', openHint:'Open an STL, 3MF, STEP or IGES file', models:'Models', open:'Open file', calcTitle:'Quote estimate', calcSub:'Rough estimate from geometry, H2C, no slicing', copy:'Copy quote text (DE)', copied:'Copied', copyFail:'Copy failed', close:'Close', material:'Material', kg:'Filament price, €/kg', layer:'Layer height, mm', infill:'Infill, %', walls:'Walls', supports:'Supports', supNone:'none', supSome:'some (+10%)', supMany:'many (+25%)', qty:'Quantity', rate:'Printer rate, €/h', setup:'Setup, €', margin:'Markup, %', vat:'VAT, %', scale:'Scale, %', note:'Estimate ±25%: time and weight come from the model volume and surface, without real slicing. Bambu Studio gives exact figures. H2C build volume ≈ 330 × 320 × 325 mm.', libTitle:'Project models', libNote:'New models from the project chats appear here. Each has its own link.', hint:'1 finger: rotate · 2 fingers: zoom and pan', drop:'Drop the file', loading:'Loading…', dimX:'X, length', dimY:'Y, width', dimZ:'Z, height', iso:'Isometric', top:'Top', front:'Front', right:'Right', wire:'Wireframe', edges:'Edges', section:'Section', grid:'Grid', calcBtn:'€ Quote', version:'Version', cutLabel:'Section Z', mm:'mm', cm3:'cm³', mm3:'mm³', cm2:'cm²', mm2:'mm²', MB:'MB', KB:'KB', g:'g', h:'h', min:'min', tris:'Triangles', volume:'Volume', area:'Area', bodies:'Bodies', errNoTris:'No triangles found in the file', errStep:'Could not load the STEP module', loadingStep:'Loading STEP module (≈7 MB, once)…', meshing:'Building mesh from the CAD model…', errNoGeom:'Could not read the file: no geometry found', reading:'Reading file…', openFail:'Could not open: ', unknownErr:'unknown error', fileUnavail:'file unavailable', tooBig:'Part is larger than the H2C build volume (≈330 × 320 × 325 mm): split or rotate it.', plastic:'Filament', time:'Print time', machine:'Machine time', setupRow:'Setup', marginRow:'Markup', net:'Net', vatRow:'VAT', total:'Total', perPiece:'Per piece'}
+};
+let LANG = 'ru';
+try { LANG = localStorage.getItem('lang') || ''; } catch (e) { LANG = ''; }
+if (!I18N[LANG]) { const nl = (navigator.language || 'ru').slice(0, 2).toLowerCase(); LANG = I18N[nl] ? nl : 'en'; }
+const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.ru[k] || k;
+const LOC = () => ({ru: 'ru-RU', de: 'de-DE', en: 'en-GB'})[LANG];
+function applyI18n() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $('lang').value = LANG;
+}
 const stage = $('stage');
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -214,7 +231,7 @@ function parseSTL(buf) {
     pos = new Float32Array(arr.length - arr.length % 9);
     pos.set(arr.slice(0, pos.length));
   }
-  if (!pos.length) throw new Error('В файле не нашлось треугольников');
+  if (!pos.length) throw new Error(t('errNoTris'));
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.computeVertexNormals();
@@ -242,21 +259,21 @@ function loadOCCT() {
     const s = document.createElement('script');
     s.src = 'occt/occt-import-js.js';
     s.onload = () => occtimportjs({locateFile: f => 'occt/' + f}).then(res, rej);
-    s.onerror = () => rej(new Error('Не удалось загрузить модуль STEP'));
+    s.onerror = () => rej(new Error(t('errStep')));
     document.head.appendChild(s);
   }).catch(e => { occtPromise = null; throw e; });
   return occtPromise;
 }
 
 async function parseCAD(buf, kind) {
-  busy('Загружаю модуль STEP (≈7 МБ, один раз)…', 0.3);
+  busy(t('loadingStep'), 0.3);
   const occt = await loadOCCT();
-  busy('Строю сетку из CAD-модели…', 0.7);
+  busy(t('meshing'), 0.7);
   await new Promise(r => setTimeout(r, 30));
   const params = {linearUnit: 'millimeter', linearDeflectionType: 'bounding_box_ratio', linearDeflection: 0.001, angularDeflection: 0.5};
   const data = new Uint8Array(buf);
   const r = kind === 'iges' ? occt.ReadIgesFile(data, params) : occt.ReadStepFile(data, params);
-  if (!r.success || !r.meshes.length) throw new Error('Не удалось прочитать файл: геометрия не найдена');
+  if (!r.success || !r.meshes.length) throw new Error(t('errNoGeom'));
   const grp = new THREE.Group();
   for (const m of r.meshes) {
     const g = new THREE.BufferGeometry();
@@ -293,7 +310,7 @@ function stats(grp) {
   return {tris, vol: Math.abs(vol), area, parts};
 }
 
-const nf = (v, d) => v.toLocaleString('ru-RU', {maximumFractionDigits: d, minimumFractionDigits: 0});
+const nf = (v, d) => v.toLocaleString(LOC(), {maximumFractionDigits: d, minimumFractionDigits: 0});
 const fmtLen = v => v >= 1000 ? nf(v, 1) : v >= 100 ? nf(v, 1) : nf(v, 2);
 function fact(label, val) { const s = document.createElement('span'); s.append(label + ' '); const b = document.createElement('b'); b.textContent = val; s.append(b); return s; }
 
@@ -305,21 +322,11 @@ function show(grp, name, meta) {
   scene.add(root);
   box.setFromObject(root); box.getSize(size); box.getCenter(center);
   const st = stats(root);
-  cur = {name, vol: st.vol, area: st.area, tris: st.tris, x: size.x, y: size.y, z: size.z};
+  cur = {name: name == null ? t('sampleName') : name, vol: st.vol, area: st.area, tris: st.tris, x: size.x, y: size.y, z: size.z};
   if (!$('calc').hidden) calc();
 
-  for (const [id, v] of [['dx', size.x], ['dy', size.y], ['dz', size.z]]) {
-    const el = $(id); el.textContent = fmtLen(v);
-    const u = document.createElement('em'); u.textContent = 'мм'; el.append(u);
-  }
-  const f = $('facts'); f.replaceChildren(
-    fact('Треугольников', nf(st.tris, 0)),
-    fact('Объём', st.vol > 1000 ? nf(st.vol / 1000, 2) + ' см³' : nf(st.vol, 1) + ' мм³'),
-    fact('Площадь', st.area > 100 ? nf(st.area / 100, 1) + ' см²' : nf(st.area, 1) + ' мм²')
-  );
-  if (st.parts > 1) f.append(fact('Тел', nf(st.parts, 0)));
-  $('fname').textContent = name;
-  $('fmeta').textContent = meta;
+  info = {name, meta, st};
+  renderInfo();
 
   if (grid) scene.remove(grid);
   const span = Math.max(size.x, size.y) * 1.6 || 10;
@@ -338,6 +345,25 @@ function show(grp, name, meta) {
   controls.target.copy(center);
   setView('iso');
 }
+
+let info = null;
+function renderInfo() {
+  if (!info) return;
+  const st = info.st;
+  for (const [id, v] of [['dx', size.x], ['dy', size.y], ['dz', size.z]]) {
+    const el = $(id); el.textContent = fmtLen(v);
+    const u = document.createElement('em'); u.textContent = t('mm'); el.append(u);
+  }
+  const f = $('facts'); f.replaceChildren(
+    fact(t('tris'), nf(st.tris, 0)),
+    fact(t('volume'), st.vol > 1000 ? nf(st.vol / 1000, 2) + ' ' + t('cm3') : nf(st.vol, 1) + ' ' + t('mm3')),
+    fact(t('area'), st.area > 100 ? nf(st.area / 100, 1) + ' ' + t('cm2') : nf(st.area, 1) + ' ' + t('mm2'))
+  );
+  if (st.parts > 1) f.append(fact(t('bodies'), nf(st.parts, 0)));
+  $('fname').textContent = info.name == null ? t('sampleName') : info.name;
+  $('fmeta').textContent = info.meta == null ? t('openHint') : info.meta.kind + ' · ' + fsize(info.meta.size);
+}
+const fsize = n => n >= 1048576 ? nf(n / 1048576, 1) + ' ' + t('MB') : nf(n / 1024, 0) + ' ' + t('KB');
 
 function applyMaterials() {
   if (!root) return;
@@ -371,7 +397,7 @@ function setView(v) {
 function setCut(v) {
   const z = box.min.z + (box.max.z - box.min.z) * v / 1000;
   clip.constant = z;
-  $('cutVal').textContent = nf(z, 1) + ' мм';
+  $('cutVal').textContent = nf(z, 1) + ' ' + t('mm');
 }
 
 /* ---------- busy ---------- */
@@ -397,18 +423,17 @@ async function openData(name, size, getBuf) {
   const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
   let kind = ext === 'stl' ? 'stl' : ext === '3mf' ? '3mf' : (ext === 'step' || ext === 'stp') ? 'step' : (ext === 'iges' || ext === 'igs') ? 'iges' : null;
   try {
-    busy('Читаю файл…', 0.1);
+    busy(t('reading'), 0.1);
     const buf = await getBuf();
     if (!kind) kind = sniff(buf);
     size = size || buf.byteLength;
     await new Promise(r => setTimeout(r, 20));
     const grp = kind === 'stl' ? parseSTL(buf) : kind === '3mf' ? parse3MF(buf) : await parseCAD(buf, kind);
-    const mb = size / 1048576;
-    show(grp, name, kind.toUpperCase() + ' · ' + (mb >= 1 ? nf(mb, 1) + ' МБ' : nf(size / 1024, 0) + ' КБ'));
+    show(grp, name, {kind: kind.toUpperCase(), size});
     busy(null);
   } catch (e) {
     console.error(e);
-    busy('Не получилось открыть: ' + (e && e.message ? e.message : 'неизвестная ошибка'), 0, true);
+    busy(t('openFail') + (e && e.message ? e.message : t('unknownErr')), 0, true);
     setTimeout(() => busy(null), 4000);
   }
 }
@@ -419,7 +444,7 @@ window.openIncoming = () => {
   const name = (window.AndroidBridge && AndroidBridge.incomingName()) || 'model';
   return openData(name, 0, async () => {
     const r = await fetch('/incoming?t=' + Date.now());
-    if (!r.ok) throw new Error('файл недоступен');
+    if (!r.ok) throw new Error(t('fileUnavail'));
     return r.arrayBuffer();
   });
 };
@@ -453,11 +478,12 @@ function sample() {
   return grp;
 }
 resize();
-show(sample(), 'Пример: кронштейн', 'Откройте свой STL, 3MF, STEP или IGES');
+applyI18n();
+show(sample(), null, null);
 if (window.AndroidBridge && AndroidBridge.hasIncoming()) openIncoming();
 if (window.AndroidBridge && AndroidBridge.checkUpdates) {
   const u = $('updBtn'); u.hidden = false;
-  try { u.textContent = 'Версия ' + AndroidBridge.version(); } catch (e) {}
+  try { u.textContent = t('version') + ' ' + AndroidBridge.version(); } catch (e) {}
   u.onclick = () => AndroidBridge.checkUpdates();
 }
 
@@ -479,7 +505,7 @@ $('cMat').innerHTML = MATS.map((m, i) => '<option value="' + i + '">' + m.n + '<
 try { const sv = JSON.parse(localStorage.getItem('calc2') || '{}'); for (const k of cIds) if (sv[k] != null) $(k).value = sv[k]; } catch (e) {}
 if (!$('cKg').value) $('cKg').value = MATS[+$('cMat').value].kg;
 const eur = v => v.toLocaleString('de-DE', {style: 'currency', currency: 'EUR'});
-const hm = h => { const t = Math.round(h * 60); return Math.floor(t / 60) + ' ч ' + String(t % 60).padStart(2, '0') + ' мин'; };
+const hm = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + ' ' + t('h') + ' ' + String(m % 60).padStart(2, '0') + ' ' + t('min'); };
 let calcText = '';
 function calc() {
   if (!cur) return;
@@ -503,30 +529,40 @@ function calc() {
   const gross = net * (1 + v('cVat') / 100);
   const fits = cur.x * k <= 330 && cur.y * k <= 320 && z <= 325;
   const row = (a, b, c) => '<div class="row' + (c ? ' ' + c : '') + '"><span>' + a + '</span><span>' + b + '</span></div>';
-  $('calcModel').textContent = cur.name + ' · ' + fmtLen(cur.x * k) + ' × ' + fmtLen(cur.y * k) + ' × ' + fmtLen(z) + ' мм';
-  $('cRes').innerHTML = (fits ? '' : '<div class="warn">Деталь больше стола H2C (≈330 × 320 × 325 мм): нужно резать на части или повернуть.</div>') +
-    row('Пластик', nf(gTotal, 0) + ' г · ' + eur(matCost)) +
-    row('Время печати', hm(hours)) +
-    row('Работа принтера', eur(machine)) +
-    (v('cSetup') ? row('Подготовка', eur(v('cSetup'))) : '') +
-    (v('cMargin') ? row('Наценка ' + nf(v('cMargin'), 0) + '%', eur(net - net / (1 + v('cMargin') / 100))) : '') +
-    (v('cVat') ? row('Нетто', eur(net)) + row('НДС ' + nf(v('cVat'), 0) + '%', eur(gross - net)) : '') +
-    row('Итого', eur(gross), 'total') +
-    (qty > 1 ? row('За штуку', eur(gross / qty)) : '');
+  $('calcModel').textContent = cur.name + ' · ' + fmtLen(cur.x * k) + ' × ' + fmtLen(cur.y * k) + ' × ' + fmtLen(z) + ' ' + t('mm');
+  $('cRes').innerHTML = (fits ? '' : '<div class="warn">' + t('tooBig') + '</div>') +
+    row(t('plastic'), nf(gTotal, 0) + ' ' + t('g') + ' · ' + eur(matCost)) +
+    row(t('time'), hm(hours)) +
+    row(t('machine'), eur(machine)) +
+    (v('cSetup') ? row(t('setupRow'), eur(v('cSetup'))) : '') +
+    (v('cMargin') ? row(t('marginRow') + ' ' + nf(v('cMargin'), 0) + '%', eur(net - net / (1 + v('cMargin') / 100))) : '') +
+    (v('cVat') ? row(t('net'), eur(net)) + row(t('vatRow') + ' ' + nf(v('cVat'), 0) + '%', eur(gross - net)) : '') +
+    row(t('total'), eur(gross), 'total') +
+    (qty > 1 ? row(t('perPiece'), eur(gross / qty)) : '');
   calcText = ['3D-Druck: ' + cur.name, 'Material: ' + mat.n + ', Schichthöhe ' + lh + ' mm, Füllung ' + v('cInf') + ' %',
     'Abmessungen: ' + fmtLen(cur.x * k) + ' × ' + fmtLen(cur.y * k) + ' × ' + fmtLen(z) + ' mm', 'Menge: ' + qty + ' Stk.',
-    'Materialverbrauch ca. ' + nf(gTotal, 0) + ' g, Druckzeit ca. ' + hm(hours).replace(' ч ', ' h ').replace(' мин', ' min'),
+    'Materialverbrauch ca. ' + Math.round(gTotal) + ' g, Druckzeit ca. ' + Math.floor(Math.round(hours * 60) / 60) + ' h ' + String(Math.round(hours * 60) % 60).padStart(2, '0') + ' min',
     ...(v('cVat') ? ['Netto: ' + eur(net), 'MwSt. ' + nf(v('cVat'), 0) + ' %: ' + eur(gross - net)] : []), 'Gesamt: ' + eur(gross)].join('\n');
   try { const sv = {}; for (const id of cIds) sv[id] = $(id).value; localStorage.setItem('calc2', JSON.stringify(sv)); } catch (e) {}
 }
 cIds.forEach(id => $(id).addEventListener('input', calc));
+$('lang').onchange = () => {
+  LANG = $('lang').value;
+  try { localStorage.setItem('lang', LANG); } catch (e) {}
+  applyI18n(); renderInfo();
+  if (cur && info && info.name == null) cur.name = t('sampleName');
+  if (!$('calc').hidden) calc();
+  if (typeof renderLib === 'function' && lib.length) renderLib();
+  const u = $('updBtn'); if (!u.hidden) try { u.textContent = t('version') + ' ' + AndroidBridge.version(); } catch (e) {}
+  if (cutOn) setCut(+$('cut').value);
+};
 $('cMat').addEventListener('change', () => { $('cKg').value = MATS[+$('cMat').value].kg; calc(); });
 $('calcBtn').onclick = () => { $('lib').hidden = true; $('calc').hidden = false; calc(); };
 $('cClose').onclick = () => { $('calc').hidden = true; };
 $('cCopy').onclick = async () => {
-  try { await navigator.clipboard.writeText(calcText); $('cCopy').textContent = 'Скопировано'; }
-  catch (e) { $('cCopy').textContent = 'Не удалось скопировать'; }
-  setTimeout(() => { $('cCopy').textContent = 'Скопировать текст'; }, 2000);
+  try { await navigator.clipboard.writeText(calcText); $('cCopy').textContent = t('copied'); }
+  catch (e) { $('cCopy').textContent = t('copyFail'); }
+  setTimeout(() => { $('cCopy').textContent = t('copy'); }, 2000);
 };
 
 /* project library: models/index.json lists files published next to this page; #id opens one */
@@ -537,7 +573,7 @@ function renderLib() {
     const a = document.createElement('a'); a.href = '#' + m.id;
     if (m.id === id) a.setAttribute('aria-current', 'true');
     const b = document.createElement('b'); b.textContent = m.name;
-    const sp = document.createElement('span'); sp.textContent = (m.added || '') + (m.size ? ' · ' + (m.size >= 1048576 ? nf(m.size / 1048576, 1) + ' МБ' : nf(m.size / 1024, 0) + ' КБ') : '');
+    const sp = document.createElement('span'); sp.textContent = (m.added || '') + (m.size ? ' · ' + fsize(m.size) : '');
     a.append(b, sp);
     a.onclick = () => { $('lib').hidden = true; if (location.hash === '#' + m.id) route(); };
     return a;
@@ -551,7 +587,7 @@ function route() {
   $('lib').hidden = true;
   openData(m.name, m.size, async () => {
     const r = await fetch('models/' + encodeURIComponent(m.file));
-    if (!r.ok) throw new Error('файл модели недоступен');
+    if (!r.ok) throw new Error(t('fileUnavail'));
     if (m.enc !== 'b64') return r.arrayBuffer();
     const t = (await r.text()).replace(/\s+/g, '');
     const bin = atob(t), u = new Uint8Array(bin.length);

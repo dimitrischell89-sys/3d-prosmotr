@@ -1,1 +1,3 @@
-Расчёт по умолчанию: 3 € за час печати + материал по себестоимости, без наценки, подготовки и НДС (их можно включить в полях).
+RU: Интерфейс на русском, немецком и английском (переключатель внизу).
+DE: Oberfläche auf Russisch, Deutsch und Englisch (Umschalter unten).
+EN: Interface in Russian, German and English (switch at the bottom).

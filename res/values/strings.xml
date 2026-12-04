@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">3D Просмотр</string>
-  <string name="open_with">Открыть в 3D Просмотр</string>
+  <string name="app_name">3D Viewer</string>
+  <string name="open_with">Open in 3D Viewer</string>
+  <string name="choose_model">Choose a 3D model</string>
+  <string name="up_to_date">You have the latest version %1$s</string>
+  <string name="check_failed">Could not check for updates</string>
+  <string name="update_available">Version %1$s is available</string>
+  <string name="install_q">Install the update?</string>
+  <string name="update_btn">Update</string>
+  <string name="later_btn">Later</string>
+  <string name="downloading">Downloading update…</string>
+  <string name="download_error">Download failed: %1$s</string>
+  <string name="not_installed">Update not installed</string>
 </resources>

@@ -53,12 +53,12 @@ class Updater {
                     act.runOnUiThread(new Runnable() {
                         public void run() {
                             if (newer) offer(ver, notes, url);
-                            else if (manual) toast("У вас последняя версия " + current());
+                            else if (manual) toast(act.getString(R.string.up_to_date, current()));
                         }
                     });
                 } catch (final Exception e) {
                     if (manual) act.runOnUiThread(new Runnable() {
-                        public void run() { toast("Не удалось проверить обновления"); }
+                        public void run() { toast(act.getString(R.string.check_failed)); }
                     });
                 }
             }
@@ -68,18 +68,18 @@ class Updater {
     private void offer(String ver, String notes, final String url) {
         if (act.isFinishing()) return;
         new AlertDialog.Builder(act)
-            .setTitle("Доступна версия " + ver)
-            .setMessage(notes.isEmpty() ? "Установить обновление?" : notes)
-            .setPositiveButton("Обновить", new DialogInterface.OnClickListener() {
+            .setTitle(act.getString(R.string.update_available, ver))
+            .setMessage(notes.isEmpty() ? act.getString(R.string.install_q) : notes)
+            .setPositiveButton(act.getString(R.string.update_btn), new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) { download(url); }
             })
-            .setNegativeButton("Позже", null)
+            .setNegativeButton(act.getString(R.string.later_btn), null)
             .show();
     }
 
     private void download(final String url) {
         final ProgressDialog pd = new ProgressDialog(act);
-        pd.setMessage("Скачиваю обновление…");
+        pd.setMessage(act.getString(R.string.downloading));
         pd.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
         pd.setMax(100);
         pd.setCancelable(false);
@@ -92,7 +92,7 @@ class Updater {
                     act.runOnUiThread(new Runnable() { public void run() { pd.dismiss(); } });
                 } catch (final Exception e) {
                     act.runOnUiThread(new Runnable() {
-                        public void run() { pd.dismiss(); toast("Ошибка загрузки: " + e.getMessage()); }
+                        public void run() { pd.dismiss(); toast(act.getString(R.string.download_error, String.valueOf(e.getMessage()))); }
                     });
                 }
             }
@@ -127,7 +127,7 @@ class Updater {
             }
         } else if (st != PackageInstaller.STATUS_SUCCESS && st != -999) {
             String msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
-            if (st != PackageInstaller.STATUS_FAILURE_ABORTED) toast("Обновление не установлено" + (msg != null ? ": " + msg : ""));
+            if (st != PackageInstaller.STATUS_FAILURE_ABORTED) toast(act.getString(R.string.not_installed) + (msg != null ? ": " + msg : ""));
         }
     }
 
