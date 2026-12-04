@@ -1,0 +1,39 @@
+{
+  "name": "3d-prosmotr-desktop",
+  "productName": "3D Prosmotr",
+  "version": "1.0.0",
+  "description": "3D viewer for STL, 3MF, STEP and IGES with quote calculator",
+  "main": "main.js",
+  "author": "Dima",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.3.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "app.view3d.stl.desktop",
+    "productName": "3D Prosmotr",
+    "artifactName": "3d-prosmotr-setup.${ext}",
+    "files": ["main.js", "preload.js", "icon.png", "www/**/*", "package.json"],
+    "directories": {"output": "dist", "buildResources": "build"},
+    "win": {"target": [{"target": "nsis", "arch": ["x64"]}], "icon": "build/icon.png"},
+    "nsis": {"oneClick": true, "perMachine": false, "shortcutName": "3D Просмотр", "deleteAppDataOnUninstall": false},
+    "fileAssociations": [
+      {"ext": "stl", "name": "STL", "description": "STL 3D model", "role": "Viewer"},
+      {"ext": "3mf", "name": "3MF", "description": "3MF 3D model", "role": "Viewer"},
+      {"ext": "step", "name": "STEP", "description": "STEP CAD model", "role": "Viewer"},
+      {"ext": "stp", "name": "STP", "description": "STEP CAD model", "role": "Viewer"},
+      {"ext": "igs", "name": "IGS", "description": "IGES CAD model", "role": "Viewer"},
+      {"ext": "iges", "name": "IGES", "description": "IGES CAD model", "role": "Viewer"}
+    ],
+    "publish": [{"provider": "generic", "url": "https://github.com/dimitrischell89-sys/3d-prosmotr/releases/download/desktop"}]
+  }
+}

@@ -1,0 +1,38 @@
+name: Windows app
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/version.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build installer
+        working-directory: desktop
+        run: |
+          VER=$(tr -d '[:space:]' < version.txt)
+          npm pkg set version="$VER"
+          rm -rf www && cp -r ../assets/www www
+          npm install --no-audit --no-fund
+          npx electron-builder --win nsis --publish never
+          ls -la dist
+      - name: Publish to the "desktop" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(tr -d '[:space:]' < desktop/version.txt)
+          if ! gh release view desktop >/dev/null 2>&1; then
+            gh release create desktop --prerelease --title "3D Просмотр для Windows" --notes "Установщик: 3d-prosmotr-setup.exe. Приложение обновляется само."
+          fi
+          gh release upload desktop desktop/dist/3d-prosmotr-setup.exe desktop/dist/3d-prosmotr-setup.exe.blockmap desktop/dist/latest.yml --clobber
+          gh release edit desktop --prerelease --title "3D Просмотр для Windows $VER" --notes-file desktop/notes.md
