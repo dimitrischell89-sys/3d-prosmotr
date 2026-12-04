@@ -84,6 +84,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Geist,system-u
     <button id="edges" aria-pressed="false">Рёбра</button>
     <button id="cutBtn" aria-pressed="false">Сечение</button>
     <button id="gridBtn" aria-pressed="true">Сетка</button>
+    <button id="updBtn" hidden>Обновления</button>
   </div>
   <div class="cut" id="cutRow" hidden>
     <span>Срез по Z</span><input type="range" id="cut" min="0" max="1000" value="500"><output id="cutVal"></output>
@@ -402,5 +403,10 @@ function sample() {
 resize();
 show(sample(), 'Пример: кронштейн', 'Откройте свой STL, 3MF, STEP или IGES');
 if (window.AndroidBridge && AndroidBridge.hasIncoming()) openIncoming();
+if (window.AndroidBridge && AndroidBridge.checkUpdates) {
+  const u = $('updBtn'); u.hidden = false;
+  try { u.textContent = 'Версия ' + AndroidBridge.version(); } catch (e) {}
+  u.onclick = () => AndroidBridge.checkUpdates();
+}
 }
 </script>

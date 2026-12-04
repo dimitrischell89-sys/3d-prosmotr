@@ -30,6 +30,7 @@ public class MainActivity extends Activity {
     private volatile Uri incoming;
     private volatile String incomingName;
     private ValueCallback<Uri[]> chooser;
+    private Updater updater;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -79,9 +80,12 @@ public class MainActivity extends Activity {
             }
         });
 
-        takeIntent(getIntent());
+        updater = new Updater(this);
+        if (Updater.ACTION_STATUS.equals(getIntent().getAction())) updater.onStatus(getIntent());
+        else takeIntent(getIntent());
         if (state != null) web.restoreState(state);
         else web.loadUrl(START);
+        updater.check(false);
     }
 
     @Override
@@ -93,6 +97,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (Updater.ACTION_STATUS.equals(intent.getAction())) { updater.onStatus(intent); return; }
         setIntent(intent);
         if (takeIntent(intent)) web.evaluateJavascript("window.openIncoming && openIncoming()", null);
     }
@@ -178,6 +183,14 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String incomingName() { return incomingName; }
+
+        @JavascriptInterface
+        public String version() { return updater.current(); }
+
+        @JavascriptInterface
+        public void checkUpdates() {
+            runOnUiThread(new Runnable() { public void run() { updater.check(true); } });
+        }
 
         @JavascriptInterface
         public void toast(final String msg) {
