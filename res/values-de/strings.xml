@@ -12,4 +12,7 @@
   <string name="downloading">Update wird geladen…</string>
   <string name="download_error">Download fehlgeschlagen: %1$s</string>
   <string name="not_installed">Update nicht installiert</string>
+  <string name="send_email">Angebot per E-Mail senden</string>
+  <string name="send_pdf">Angebot teilen</string>
+  <string name="no_whatsapp">WhatsApp ist nicht installiert</string>
 </resources>

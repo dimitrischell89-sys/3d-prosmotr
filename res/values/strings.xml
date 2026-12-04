@@ -12,4 +12,7 @@
   <string name="downloading">Downloading update…</string>
   <string name="download_error">Download failed: %1$s</string>
   <string name="not_installed">Update not installed</string>
+  <string name="send_email">Send quote by email</string>
+  <string name="send_pdf">Share quote</string>
+  <string name="no_whatsapp">WhatsApp is not installed</string>
 </resources>

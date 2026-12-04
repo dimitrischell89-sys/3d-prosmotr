@@ -12,4 +12,7 @@
   <string name="downloading">Скачиваю обновление…</string>
   <string name="download_error">Ошибка загрузки: %1$s</string>
   <string name="not_installed">Обновление не установлено</string>
+  <string name="send_email">Отправить Angebot по E-Mail</string>
+  <string name="send_pdf">Отправить Angebot</string>
+  <string name="no_whatsapp">WhatsApp не установлен</string>
 </resources>

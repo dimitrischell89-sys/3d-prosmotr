@@ -49,6 +49,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Geist,system-u
 .saved{font-size:13px;margin:-8px 0 14px;color:var(--mute)}
 .saved.dirty{color:#d13a00}
 .saved.ok{color:#1f8a4c}
+.offer h3{font-size:15px;font-weight:600;margin:18px 0 8px}
+.offer details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:12px 0;background:var(--btn)}
+.offer summary{font-weight:600;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.cgrid .wide{grid-column:1/-1}
+.cgrid textarea{font:16px Geist,system-ui,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--btn);color:var(--ink);width:100%;min-height:64px;resize:vertical}
+.cgrid .chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:14px}
+.cgrid .chk input{width:22px;height:22px}
+.osum{margin:14px 0 4px;font-variant-numeric:tabular-nums}
 .note{font-size:12px;color:var(--mute);margin-top:12px}
 .stage{position:relative;flex:1;min-height:0;touch-action:none}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -93,7 +101,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Geist,system-u
     <h2 data-i18n="calcTitle">Расчёт для Angebot</h2>
     <p class="sub" id="calcModel">Примерная оценка по геометрии, H2C, без нарезки</p>
     <div class="res" id="cRes"></div>
-    <div class="cact"><button class="pri" id="cCopy" data-i18n="copy">Скопировать текст</button><button id="cSave" data-i18n="save">Сохранить настройки</button><button id="cClose" data-i18n="close">Закрыть</button></div>
+    <div class="cact"><button class="pri" id="cCopy" data-i18n="copy">Скопировать текст</button><button id="cOffer" class="pri" data-i18n="offerBtn">Создать Angebot</button><button id="cSave" data-i18n="save">Сохранить настройки</button><button id="cClose" data-i18n="close">Закрыть</button></div>
     <p class="saved" id="cSaved"></p>
     <div class="cgrid">
       <label><span data-i18n="material">Материал</span><select id="cMat"></select></label>
@@ -110,6 +118,56 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Geist,system-u
       <label><span data-i18n="scale">Масштаб, %</span><input id="cScale" type="number" inputmode="numeric" value="100" min="1"></label>
     </div>
     <p class="note" data-i18n="note">Оценка ±25%: время и вес считаются по объёму и площади модели, без настоящей нарезки. Точные цифры даёт нарезка в Bambu Studio. Стол H2C ≈ 330 × 320 × 325 мм.</p>
+  </section>
+  <section class="calc offer" id="offer" hidden>
+    <h2 data-i18n="offerTitle">Angebot</h2>
+    <p class="sub" id="offerModel"></p>
+    <h3 data-i18n="custSec">Клиент</h3>
+    <div class="cgrid">
+      <label class="wide"><span data-i18n="custName"></span><input id="anCust" autocomplete="off"></label>
+      <label class="wide"><span data-i18n="custAddr"></span><textarea id="anAddr" rows="2"></textarea></label>
+      <label><span data-i18n="custEmail"></span><input id="anEmail" type="email" inputmode="email" autocomplete="off"></label>
+      <label><span data-i18n="custPhone"></span><input id="anPhone" type="tel" inputmode="tel" autocomplete="off"></label>
+    </div>
+    <h3 data-i18n="posSec">Позиция</h3>
+    <div class="cgrid">
+      <label class="wide"><span data-i18n="posTitle"></span><input id="anTitle"></label>
+      <label><span data-i18n="posQty"></span><input id="anQty" type="number" inputmode="numeric" min="1" value="1"></label>
+      <label><span data-i18n="extraPrice"></span><input id="anExtraPrice" type="number" inputmode="decimal" step="0.5"></label>
+      <label class="wide"><span data-i18n="extraDesc"></span><input id="anExtraDesc"></label>
+      <label class="wide"><span data-i18n="anNote"></span><textarea id="anNote" rows="2"></textarea></label>
+    </div>
+    <div class="res osum" id="anSum"></div>
+    <div class="cact">
+      <button class="pri" id="anMail" data-i18n="sendMail">E-Mail</button>
+      <button class="pri" id="anWa" data-i18n="sendWa">WhatsApp</button>
+      <button id="anPdf">PDF</button>
+      <button id="anBack" data-i18n="back">Назад</button>
+    </div>
+    <p class="saved" id="anStatus"></p>
+    <p class="note" id="anWebHint" hidden data-i18n="webHint"></p>
+    <details id="coBox">
+      <summary data-i18n="coSec">Моя фирма</summary>
+      <div class="cgrid">
+        <label class="wide"><span data-i18n="coName"></span><input id="coName"></label>
+        <label class="wide"><span data-i18n="coOwner"></span><input id="coOwner"></label>
+        <label class="wide"><span data-i18n="coStreet"></span><input id="coStreet"></label>
+        <label class="wide"><span data-i18n="coCity"></span><input id="coCity"></label>
+        <label><span data-i18n="coPhone"></span><input id="coPhone" type="tel"></label>
+        <label><span data-i18n="coEmail"></span><input id="coEmail" type="email"></label>
+        <label class="wide"><span data-i18n="coWeb"></span><input id="coWeb"></label>
+        <label class="wide"><span data-i18n="coTax"></span><input id="coTax"></label>
+        <label class="wide"><span data-i18n="coBank"></span><input id="coBank"></label>
+        <label><span data-i18n="coIban"></span><input id="coIban"></label>
+        <label><span data-i18n="coBic"></span><input id="coBic"></label>
+        <label class="wide chk"><input type="checkbox" id="coKlein"><span data-i18n="coKlein"></span></label>
+        <label><span data-i18n="coDays"></span><input id="coDays" type="number" inputmode="numeric" value="14"></label>
+        <label><span data-i18n="coDelivery"></span><input id="coDelivery" value="ca. 3–5 Werktage"></label>
+        <label><span data-i18n="coPrefix"></span><input id="coPrefix" value="AN-"></label>
+        <label><span data-i18n="coNext"></span><input id="coNext" type="number" inputmode="numeric" value="1"></label>
+      </div>
+      <div class="cact"><button class="pri" id="coSave" data-i18n="coSave">Сохранить реквизиты</button></div>
+    </details>
   </section>
   <nav class="lib" id="lib" hidden><h2 data-i18n="libTitle">Модели проекта</h2><div id="libList"></div><p data-i18n="libNote">Новые модели из чатов проекта появляются здесь. У каждой своя ссылка.</p></nav>
   <div class="axes" id="hint" data-i18n="hint">1 палец: вращать · 2 пальца: масштаб и сдвиг</div>
@@ -150,13 +208,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Geist,system-u
 <script src="lib/OrbitControls.js"></script>
 <script src="lib/fflate.min.js"></script>
 <script src="lib/3MFLoader.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const I18N = {
- ru: {sampleName:'Пример: кронштейн', openHint:'Откройте свой STL, 3MF, STEP или IGES', models:'Модели', open:'Открыть файл', calcTitle:'Расчёт для Angebot', calcSub:'Примерная оценка по геометрии, H2C, без нарезки', copy:'Скопировать текст (DE)', copied:'Скопировано', copyFail:'Не удалось скопировать', close:'Закрыть', material:'Материал', kg:'Цена пластика, €/кг', layer:'Слой, мм', infill:'Заполнение, %', walls:'Стенки, шт', supports:'Поддержки', supNone:'нет', supSome:'немного (+10%)', supMany:'много (+25%)', qty:'Количество, шт', rate:'Ставка принтера, €/ч', setup:'Подготовка, €', margin:'Наценка, %', vat:'НДС, %', scale:'Масштаб, %', note:'Оценка ±25%: время и вес считаются по объёму и площади модели, без настоящей нарезки. Точные цифры даёт нарезка в Bambu Studio. Стол H2C ≈ 330 × 320 × 325 мм.', libTitle:'Модели проекта', libNote:'Новые модели из чатов проекта появляются здесь. У каждой своя ссылка.', hint:'1 палец: вращать · 2 пальца: масштаб и сдвиг', drop:'Отпустите файл', loading:'Загрузка…', dimX:'X, длина', dimY:'Y, ширина', dimZ:'Z, высота', iso:'Изометрия', top:'Сверху', front:'Спереди', right:'Справа', wire:'Каркас', edges:'Рёбра', section:'Сечение', grid:'Сетка', calcBtn:'€ Расчёт', save:'Сохранить настройки', savedOk:'Сохранено. Эти настройки будут применяться всегда, пока вы их не поменяете.', savedAt:'Используются ваши сохранённые настройки.', dirty:'Есть несохранённые изменения.', saveFail:'Не удалось сохранить.', version:'Версия', cutLabel:'Срез по Z', mm:'мм', cm3:'см³', mm3:'мм³', cm2:'см²', mm2:'мм²', MB:'МБ', KB:'КБ', g:'г', h:'ч', min:'мин', tris:'Треугольников', volume:'Объём', area:'Площадь', bodies:'Тел', errNoTris:'В файле не нашлось треугольников', errStep:'Не удалось загрузить модуль STEP', loadingStep:'Загружаю модуль STEP (≈7 МБ, один раз)…', meshing:'Строю сетку из CAD-модели…', errNoGeom:'Не удалось прочитать файл: геометрия не найдена', reading:'Читаю файл…', openFail:'Не получилось открыть: ', unknownErr:'неизвестная ошибка', fileUnavail:'файл недоступен', tooBig:'Деталь больше стола H2C (≈330 × 320 × 325 мм): нужно резать на части или повернуть.', plastic:'Пластик', time:'Время печати', machine:'Работа принтера', setupRow:'Подготовка', marginRow:'Наценка', net:'Нетто', vatRow:'НДС', total:'Итого', perPiece:'За штуку'},
- de: {sampleName:'Beispiel: Winkel', openHint:'Öffnen Sie eine STL-, 3MF-, STEP- oder IGES-Datei', models:'Modelle', open:'Datei öffnen', calcTitle:'Kalkulation fürs Angebot', calcSub:'Grobe Schätzung aus der Geometrie, H2C, ohne Slicing', copy:'Angebotstext kopieren', copied:'Kopiert', copyFail:'Kopieren fehlgeschlagen', close:'Schließen', material:'Material', kg:'Filamentpreis, €/kg', layer:'Schichthöhe, mm', infill:'Füllung, %', walls:'Wände', supports:'Stützen', supNone:'keine', supSome:'wenige (+10 %)', supMany:'viele (+25 %)', qty:'Menge, Stk.', rate:'Maschinensatz, €/h', setup:'Rüstkosten, €', margin:'Aufschlag, %', vat:'MwSt., %', scale:'Skalierung, %', note:'Schätzung ±25 %: Zeit und Gewicht werden aus Volumen und Oberfläche berechnet, ohne echtes Slicing. Genaue Werte liefert Bambu Studio. Bauraum H2C ≈ 330 × 320 × 325 mm.', libTitle:'Projektmodelle', libNote:'Neue Modelle aus den Projekt-Chats erscheinen hier. Jedes hat einen eigenen Link.', hint:'1 Finger: drehen · 2 Finger: zoomen und verschieben', drop:'Datei hier ablegen', loading:'Lädt…', dimX:'X, Länge', dimY:'Y, Breite', dimZ:'Z, Höhe', iso:'Isometrie', top:'Oben', front:'Vorne', right:'Rechts', wire:'Drahtgitter', edges:'Kanten', section:'Schnitt', grid:'Raster', calcBtn:'€ Kalkulation', save:'Einstellungen speichern', savedOk:'Gespeichert. Diese Einstellungen gelten, bis Sie sie ändern.', savedAt:'Ihre gespeicherten Einstellungen werden verwendet.', dirty:'Ungespeicherte Änderungen.', saveFail:'Speichern fehlgeschlagen.', version:'Version', cutLabel:'Schnitt Z', mm:'mm', cm3:'cm³', mm3:'mm³', cm2:'cm²', mm2:'mm²', MB:'MB', KB:'KB', g:'g', h:'h', min:'min', tris:'Dreiecke', volume:'Volumen', area:'Fläche', bodies:'Körper', errNoTris:'Keine Dreiecke in der Datei gefunden', errStep:'STEP-Modul konnte nicht geladen werden', loadingStep:'Lade STEP-Modul (≈7 MB, einmalig)…', meshing:'Erzeuge Netz aus dem CAD-Modell…', errNoGeom:'Datei nicht lesbar: keine Geometrie gefunden', reading:'Lese Datei…', openFail:'Öffnen fehlgeschlagen: ', unknownErr:'unbekannter Fehler', fileUnavail:'Datei nicht verfügbar', tooBig:'Teil ist größer als der H2C-Bauraum (≈330 × 320 × 325 mm): teilen oder drehen.', plastic:'Filament', time:'Druckzeit', machine:'Maschinenzeit', setupRow:'Rüstkosten', marginRow:'Aufschlag', net:'Netto', vatRow:'MwSt.', total:'Gesamt', perPiece:'Pro Stück'},
- en: {sampleName:'Sample: bracket', openHint:'Open an STL, 3MF, STEP or IGES file', models:'Models', open:'Open file', calcTitle:'Quote estimate', calcSub:'Rough estimate from geometry, H2C, no slicing', copy:'Copy quote text (DE)', copied:'Copied', copyFail:'Copy failed', close:'Close', material:'Material', kg:'Filament price, €/kg', layer:'Layer height, mm', infill:'Infill, %', walls:'Walls', supports:'Supports', supNone:'none', supSome:'some (+10%)', supMany:'many (+25%)', qty:'Quantity', rate:'Printer rate, €/h', setup:'Setup, €', margin:'Markup, %', vat:'VAT, %', scale:'Scale, %', note:'Estimate ±25%: time and weight come from the model volume and surface, without real slicing. Bambu Studio gives exact figures. H2C build volume ≈ 330 × 320 × 325 mm.', libTitle:'Project models', libNote:'New models from the project chats appear here. Each has its own link.', hint:'1 finger: rotate · 2 fingers: zoom and pan', drop:'Drop the file', loading:'Loading…', dimX:'X, length', dimY:'Y, width', dimZ:'Z, height', iso:'Isometric', top:'Top', front:'Front', right:'Right', wire:'Wireframe', edges:'Edges', section:'Section', grid:'Grid', calcBtn:'€ Quote', save:'Save settings', savedOk:'Saved. These settings apply until you change them.', savedAt:'Your saved settings are in use.', dirty:'Unsaved changes.', saveFail:'Could not save.', version:'Version', cutLabel:'Section Z', mm:'mm', cm3:'cm³', mm3:'mm³', cm2:'cm²', mm2:'mm²', MB:'MB', KB:'KB', g:'g', h:'h', min:'min', tris:'Triangles', volume:'Volume', area:'Area', bodies:'Bodies', errNoTris:'No triangles found in the file', errStep:'Could not load the STEP module', loadingStep:'Loading STEP module (≈7 MB, once)…', meshing:'Building mesh from the CAD model…', errNoGeom:'Could not read the file: no geometry found', reading:'Reading file…', openFail:'Could not open: ', unknownErr:'unknown error', fileUnavail:'file unavailable', tooBig:'Part is larger than the H2C build volume (≈330 × 320 × 325 mm): split or rotate it.', plastic:'Filament', time:'Print time', machine:'Machine time', setupRow:'Setup', marginRow:'Markup', net:'Net', vatRow:'VAT', total:'Total', perPiece:'Per piece'}
+ ru: {sampleName:'Пример: кронштейн', openHint:'Откройте свой STL, 3MF, STEP или IGES', models:'Модели', open:'Открыть файл', calcTitle:'Расчёт для Angebot', calcSub:'Примерная оценка по геометрии, H2C, без нарезки', copy:'Скопировать текст (DE)', copied:'Скопировано', copyFail:'Не удалось скопировать', close:'Закрыть', material:'Материал', kg:'Цена пластика, €/кг', layer:'Слой, мм', infill:'Заполнение, %', walls:'Стенки, шт', supports:'Поддержки', supNone:'нет', supSome:'немного (+10%)', supMany:'много (+25%)', qty:'Количество, шт', rate:'Ставка принтера, €/ч', setup:'Подготовка, €', margin:'Наценка, %', vat:'НДС, %', scale:'Масштаб, %', note:'Оценка ±25%: время и вес считаются по объёму и площади модели, без настоящей нарезки. Точные цифры даёт нарезка в Bambu Studio. Стол H2C ≈ 330 × 320 × 325 мм.', libTitle:'Модели проекта', libNote:'Новые модели из чатов проекта появляются здесь. У каждой своя ссылка.', hint:'1 палец: вращать · 2 пальца: масштаб и сдвиг', drop:'Отпустите файл', loading:'Загрузка…', dimX:'X, длина', dimY:'Y, ширина', dimZ:'Z, высота', iso:'Изометрия', top:'Сверху', front:'Спереди', right:'Справа', wire:'Каркас', edges:'Рёбра', section:'Сечение', grid:'Сетка', calcBtn:'€ Расчёт', offerBtn:'Создать Angebot', offerTitle:'Angebot (PDF)', custSec:'Клиент', custName:'Имя или фирма клиента', custAddr:'Адрес клиента', custEmail:'E-Mail клиента', custPhone:'Телефон / WhatsApp клиента', posSec:'Позиция', posTitle:'Название детали в Angebot', posQty:'Количество, шт', extraDesc:'Доп. позиция (например, доставка)', extraPrice:'Цена доп. позиции, €', anNote:'Примечание в Angebot', sendMail:'E-Mail', sendWa:'WhatsApp', sendPdf:'PDF / Поделиться', savePdf:'Сохранить PDF', back:'Назад', webHint:'Отправка на E-Mail и в WhatsApp работает в Android-приложении. Здесь PDF можно сохранить.', coSec:'Моя фирма (реквизиты)', coName:'Название фирмы', coOwner:'Имя владельца', coStreet:'Улица, дом', coCity:'Индекс, город', coPhone:'Телефон', coEmail:'E-Mail', coWeb:'Сайт', coTax:'Steuernummer / USt-IdNr.', coBank:'Банк', coIban:'IBAN', coBic:'BIC', coKlein:'Kleinunternehmer (§ 19 UStG, без НДС)', coDays:'Angebot действует, дней', coDelivery:'Срок изготовления (в PDF по-немецки)', coPrefix:'Префикс номера', coNext:'Следующий номер', coSave:'Сохранить реквизиты', noCompany:'Сначала заполните «Моя фирма» внизу.', pdfOk:'Готово: ', pdfFail:'Не удалось создать PDF: ', coSaved:'Реквизиты сохранены.',  save:'Сохранить настройки', savedOk:'Сохранено. Эти настройки будут применяться всегда, пока вы их не поменяете.', savedAt:'Используются ваши сохранённые настройки.', dirty:'Есть несохранённые изменения.', saveFail:'Не удалось сохранить.', version:'Версия', cutLabel:'Срез по Z', mm:'мм', cm3:'см³', mm3:'мм³', cm2:'см²', mm2:'мм²', MB:'МБ', KB:'КБ', g:'г', h:'ч', min:'мин', tris:'Треугольников', volume:'Объём', area:'Площадь', bodies:'Тел', errNoTris:'В файле не нашлось треугольников', errStep:'Не удалось загрузить модуль STEP', loadingStep:'Загружаю модуль STEP (≈7 МБ, один раз)…', meshing:'Строю сетку из CAD-модели…', errNoGeom:'Не удалось прочитать файл: геометрия не найдена', reading:'Читаю файл…', openFail:'Не получилось открыть: ', unknownErr:'неизвестная ошибка', fileUnavail:'файл недоступен', tooBig:'Деталь больше стола H2C (≈330 × 320 × 325 мм): нужно резать на части или повернуть.', plastic:'Пластик', time:'Время печати', machine:'Работа принтера', setupRow:'Подготовка', marginRow:'Наценка', net:'Нетто', vatRow:'НДС', total:'Итого', perPiece:'За штуку'},
+ de: {sampleName:'Beispiel: Winkel', openHint:'Öffnen Sie eine STL-, 3MF-, STEP- oder IGES-Datei', models:'Modelle', open:'Datei öffnen', calcTitle:'Kalkulation fürs Angebot', calcSub:'Grobe Schätzung aus der Geometrie, H2C, ohne Slicing', copy:'Angebotstext kopieren', copied:'Kopiert', copyFail:'Kopieren fehlgeschlagen', close:'Schließen', material:'Material', kg:'Filamentpreis, €/kg', layer:'Schichthöhe, mm', infill:'Füllung, %', walls:'Wände', supports:'Stützen', supNone:'keine', supSome:'wenige (+10 %)', supMany:'viele (+25 %)', qty:'Menge, Stk.', rate:'Maschinensatz, €/h', setup:'Rüstkosten, €', margin:'Aufschlag, %', vat:'MwSt., %', scale:'Skalierung, %', note:'Schätzung ±25 %: Zeit und Gewicht werden aus Volumen und Oberfläche berechnet, ohne echtes Slicing. Genaue Werte liefert Bambu Studio. Bauraum H2C ≈ 330 × 320 × 325 mm.', libTitle:'Projektmodelle', libNote:'Neue Modelle aus den Projekt-Chats erscheinen hier. Jedes hat einen eigenen Link.', hint:'1 Finger: drehen · 2 Finger: zoomen und verschieben', drop:'Datei hier ablegen', loading:'Lädt…', dimX:'X, Länge', dimY:'Y, Breite', dimZ:'Z, Höhe', iso:'Isometrie', top:'Oben', front:'Vorne', right:'Rechts', wire:'Drahtgitter', edges:'Kanten', section:'Schnitt', grid:'Raster', calcBtn:'€ Kalkulation', offerBtn:'Angebot erstellen', offerTitle:'Angebot (PDF)', custSec:'Kunde', custName:'Name oder Firma', custAddr:'Anschrift', custEmail:'E-Mail des Kunden', custPhone:'Telefon / WhatsApp des Kunden', posSec:'Position', posTitle:'Bezeichnung im Angebot', posQty:'Menge, Stk.', extraDesc:'Zusatzposition (z. B. Versand)', extraPrice:'Preis Zusatzposition, €', anNote:'Anmerkung im Angebot', sendMail:'E-Mail', sendWa:'WhatsApp', sendPdf:'PDF / Teilen', savePdf:'PDF speichern', back:'Zurück', webHint:'Versand per E-Mail und WhatsApp funktioniert in der Android-App. Hier können Sie das PDF speichern.', coSec:'Meine Firma (Firmendaten)', coName:'Firmenname', coOwner:'Inhaber', coStreet:'Straße, Nr.', coCity:'PLZ, Ort', coPhone:'Telefon', coEmail:'E-Mail', coWeb:'Webseite', coTax:'Steuernummer / USt-IdNr.', coBank:'Bank', coIban:'IBAN', coBic:'BIC', coKlein:'Kleinunternehmer (§ 19 UStG, ohne MwSt.)', coDays:'Angebot gültig, Tage', coDelivery:'Lieferzeit', coPrefix:'Nummernpräfix', coNext:'Nächste Nummer', coSave:'Firmendaten speichern', noCompany:'Bitte zuerst «Meine Firma» unten ausfüllen.', pdfOk:'Fertig: ', pdfFail:'PDF konnte nicht erstellt werden: ', coSaved:'Firmendaten gespeichert.',  save:'Einstellungen speichern', savedOk:'Gespeichert. Diese Einstellungen gelten, bis Sie sie ändern.', savedAt:'Ihre gespeicherten Einstellungen werden verwendet.', dirty:'Ungespeicherte Änderungen.', saveFail:'Speichern fehlgeschlagen.', version:'Version', cutLabel:'Schnitt Z', mm:'mm', cm3:'cm³', mm3:'mm³', cm2:'cm²', mm2:'mm²', MB:'MB', KB:'KB', g:'g', h:'h', min:'min', tris:'Dreiecke', volume:'Volumen', area:'Fläche', bodies:'Körper', errNoTris:'Keine Dreiecke in der Datei gefunden', errStep:'STEP-Modul konnte nicht geladen werden', loadingStep:'Lade STEP-Modul (≈7 MB, einmalig)…', meshing:'Erzeuge Netz aus dem CAD-Modell…', errNoGeom:'Datei nicht lesbar: keine Geometrie gefunden', reading:'Lese Datei…', openFail:'Öffnen fehlgeschlagen: ', unknownErr:'unbekannter Fehler', fileUnavail:'Datei nicht verfügbar', tooBig:'Teil ist größer als der H2C-Bauraum (≈330 × 320 × 325 mm): teilen oder drehen.', plastic:'Filament', time:'Druckzeit', machine:'Maschinenzeit', setupRow:'Rüstkosten', marginRow:'Aufschlag', net:'Netto', vatRow:'MwSt.', total:'Gesamt', perPiece:'Pro Stück'},
+ en: {sampleName:'Sample: bracket', openHint:'Open an STL, 3MF, STEP or IGES file', models:'Models', open:'Open file', calcTitle:'Quote estimate', calcSub:'Rough estimate from geometry, H2C, no slicing', copy:'Copy quote text (DE)', copied:'Copied', copyFail:'Copy failed', close:'Close', material:'Material', kg:'Filament price, €/kg', layer:'Layer height, mm', infill:'Infill, %', walls:'Walls', supports:'Supports', supNone:'none', supSome:'some (+10%)', supMany:'many (+25%)', qty:'Quantity', rate:'Printer rate, €/h', setup:'Setup, €', margin:'Markup, %', vat:'VAT, %', scale:'Scale, %', note:'Estimate ±25%: time and weight come from the model volume and surface, without real slicing. Bambu Studio gives exact figures. H2C build volume ≈ 330 × 320 × 325 mm.', libTitle:'Project models', libNote:'New models from the project chats appear here. Each has its own link.', hint:'1 finger: rotate · 2 fingers: zoom and pan', drop:'Drop the file', loading:'Loading…', dimX:'X, length', dimY:'Y, width', dimZ:'Z, height', iso:'Isometric', top:'Top', front:'Front', right:'Right', wire:'Wireframe', edges:'Edges', section:'Section', grid:'Grid', calcBtn:'€ Quote', offerBtn:'Create quote', offerTitle:'Quote (PDF)', custSec:'Customer', custName:'Name or company', custAddr:'Address', custEmail:'Customer email', custPhone:'Customer phone / WhatsApp', posSec:'Item', posTitle:'Item name in the quote', posQty:'Quantity', extraDesc:'Extra item (e.g. shipping)', extraPrice:'Extra item price, €', anNote:'Note in the quote', sendMail:'Email', sendWa:'WhatsApp', sendPdf:'PDF / Share', savePdf:'Save PDF', back:'Back', webHint:'Sending by email and WhatsApp works in the Android app. Here you can save the PDF.', coSec:'My company (details)', coName:'Company name', coOwner:'Owner', coStreet:'Street', coCity:'Postcode, city', coPhone:'Phone', coEmail:'Email', coWeb:'Website', coTax:'Tax no. / VAT ID', coBank:'Bank', coIban:'IBAN', coBic:'BIC', coKlein:'Kleinunternehmer (§ 19 UStG, no VAT)', coDays:'Quote valid, days', coDelivery:'Delivery time (German in the PDF)', coPrefix:'Number prefix', coNext:'Next number', coSave:'Save company details', noCompany:'Fill in «My company» below first.', pdfOk:'Done: ', pdfFail:'Could not create the PDF: ', coSaved:'Company details saved.',  save:'Save settings', savedOk:'Saved. These settings apply until you change them.', savedAt:'Your saved settings are in use.', dirty:'Unsaved changes.', saveFail:'Could not save.', version:'Version', cutLabel:'Section Z', mm:'mm', cm3:'cm³', mm3:'mm³', cm2:'cm²', mm2:'mm²', MB:'MB', KB:'KB', g:'g', h:'h', min:'min', tris:'Triangles', volume:'Volume', area:'Area', bodies:'Bodies', errNoTris:'No triangles found in the file', errStep:'Could not load the STEP module', loadingStep:'Loading STEP module (≈7 MB, once)…', meshing:'Building mesh from the CAD model…', errNoGeom:'Could not read the file: no geometry found', reading:'Reading file…', openFail:'Could not open: ', unknownErr:'unknown error', fileUnavail:'file unavailable', tooBig:'Part is larger than the H2C build volume (≈330 × 320 × 325 mm): split or rotate it.', plastic:'Filament', time:'Print time', machine:'Machine time', setupRow:'Setup', marginRow:'Markup', net:'Net', vatRow:'VAT', total:'Total', perPiece:'Per piece'}
 };
 let LANG = 'ru';
 try { LANG = localStorage.getItem('lang') || ''; } catch (e) { LANG = ''; }
@@ -509,7 +568,7 @@ $('cMat').innerHTML = MATS.map((m, i) => '<option value="' + i + '">' + m.n + '<
 if (!$('cKg').value) $('cKg').value = MATS[+$('cMat').value].kg;
 const eur = v => v.toLocaleString('de-DE', {style: 'currency', currency: 'EUR'});
 const hm = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + ' ' + t('h') + ' ' + String(m % 60).padStart(2, '0') + ' ' + t('min'); };
-let calcText = '';
+let calcText = '', lastCalc = null;
 function calc() {
   if (!cur) return;
   const v = k => parseFloat(String($(k).value).replace(',', '.')) || 0;
@@ -530,6 +589,7 @@ function calc() {
   const machine = hours * v('cRate');
   const net = (matCost + machine + v('cSetup')) * (1 + v('cMargin') / 100);
   const gross = net * (1 + v('cVat') / 100);
+  lastCalc = {net, gross, vat: v('cVat'), qty, gTotal, hours, mat: mat.n, lh, inf: v('cInf'), dims: [cur.x * k, cur.y * k, z]};
   const fits = cur.x * k <= 330 && cur.y * k <= 320 && z <= 325;
   const row = (a, b, c) => '<div class="row' + (c ? ' ' + c : '') + '"><span>' + a + '</span><span>' + b + '</span></div>';
   $('calcModel').textContent = cur.name + ' · ' + fmtLen(cur.x * k) + ' × ' + fmtLen(cur.y * k) + ' × ' + fmtLen(z) + ' ' + t('mm');
@@ -565,14 +625,17 @@ $('calcBtn').onclick = () => { $('lib').hidden = true; $('calc').hidden = false;
 $('cClose').onclick = () => { $('calc').hidden = true; };
 /* ---------- saved settings: applied on every start until changed ---------- */
 let savedSnap = null, dbRef = null;
+const CO = ['coName','coOwner','coStreet','coCity','coPhone','coEmail','coWeb','coTax','coBank','coIban','coBic','coKlein','coDays','coDelivery','coPrefix','coNext'];
 function collect() {
   const calcV = {}; for (const id of cIds) calcV[id] = $(id).value;
   const on = id => $(id).getAttribute('aria-pressed') === 'true';
-  return {v: 1, lang: LANG, calc: calcV, view: {grid: on('gridBtn'), edges: on('edges'), wire: on('wire')}};
+  const co = {}; for (const id of CO) co[id] = id === 'coKlein' ? $(id).checked : $(id).value;
+  return {v: 1, lang: LANG, calc: calcV, company: co, view: {grid: on('gridBtn'), edges: on('edges'), wire: on('wire')}};
 }
 function applySettings(st) {
   if (!st || typeof st !== 'object') return;
   if (st.calc) for (const id of cIds) if (st.calc[id] != null) $(id).value = st.calc[id];
+  if (st.company) for (const id of CO) if (st.company[id] != null) { if (id === 'coKlein') $(id).checked = !!st.company[id]; else $(id).value = st.company[id]; }
   if (st.lang && I18N[st.lang] && st.lang !== LANG) { $('lang').value = st.lang; $('lang').onchange(); }
   if (st.view) for (const [id, key] of [['gridBtn', 'grid'], ['edges', 'edges'], ['wire', 'wire']]) {
     const b = $(id); if (typeof st.view[key] === 'boolean' && (b.getAttribute('aria-pressed') === 'true') !== st.view[key]) b.click();
@@ -618,6 +681,205 @@ $('cSave').onclick = saveSettings;
     if (snap.exists) { const st = snap.data(); applySettings(st); try { localStorage.setItem('settings', JSON.stringify(st)); } catch (e) {} }
   } catch (e) { dbRef = dbRef || null; }
 })();
+
+/* ---------- Angebot PDF ---------- */
+const isApp = !!(window.AndroidBridge && AndroidBridge.sharePdf);
+const dval = id => parseFloat(String($(id).value).replace(',', '.')) || 0;
+const eurDE = x => x.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €';
+const nDE = (x, d) => x.toLocaleString('de-DE', {maximumFractionDigits: d});
+function offerNums() {
+  $('cQty').value = Math.max(1, Math.round(dval('anQty')) || 1);
+  calc();
+  const c = lastCalc, klein = $('coKlein').checked;
+  const extra = dval('anExtraPrice'), extraDesc = $('anExtraDesc').value.trim();
+  const pos = c.net;                                        // without VAT
+  const netSum = pos + (extraDesc || extra ? extra : 0);
+  const vatRate = klein ? 0 : c.vat;
+  const vatSum = netSum * vatRate / 100;
+  return {c, klein, extra, extraDesc, pos, unit: pos / c.qty, netSum, vatRate, vatSum, gross: netSum + vatSum};
+}
+function offerSummary() {
+  if (!cur) return;
+  const o = offerNums();
+  const row = (a, b, cl) => '<div class="row' + (cl ? ' ' + cl : '') + '"><span>' + a + '</span><span>' + b + '</span></div>';
+  $('anSum').innerHTML = row(nf(o.c.qty, 0) + ' × ' + eurDE(o.unit), eurDE(o.pos)) +
+    (o.extraDesc || o.extra ? row(escapeHtml(o.extraDesc || '+'), eurDE(o.extra)) : '') +
+    (o.vatRate ? row(t('net'), eurDE(o.netSum)) + row(t('vatRow') + ' ' + nf(o.vatRate, 0) + '%', eurDE(o.vatSum)) : '') +
+    row(t('total'), eurDE(o.gross), 'total');
+}
+const escapeHtml = x => String(x).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+function snapshot() {
+  const wasGrid = grid && grid.visible;
+  if (grid) grid.visible = false;
+  const W = 1000, H = 800, pr = renderer.getPixelRatio();
+  renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+  camera.aspect = W / H; camera.updateProjectionMatrix();
+  setView('iso'); controls.update();
+  renderer.setClearColor(0xf6f7f8, 1);
+  renderer.render(scene, camera);
+  const url = renderer.domElement.toDataURL('image/jpeg', 0.85);
+  renderer.setClearColor(0x000000, 0);
+  if (grid) grid.visible = wasGrid;
+  renderer.setPixelRatio(pr); resize(); setView('iso');
+  return {url, w: W, h: H};
+}
+function offerNo() { return ($('coPrefix').value || '') + new Date().getFullYear() + '-' + String(Math.max(1, Math.round(dval('coNext')))).padStart(3, '0'); }
+let fontB64 = null;
+async function loadFonts() {
+  if (fontB64) return fontB64;
+  const b64 = async f => {
+    const buf = new Uint8Array(await (await fetch('lib/' + f)).arrayBuffer());
+    let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    return btoa(bin);
+  };
+  fontB64 = {r: await b64('DejaVuSans.ttf'), b: await b64('DejaVuSans-Bold.ttf')};
+  return fontB64;
+}
+async function makePdf() {
+  const {jsPDF} = window.jspdf;
+  let FONT = 'helvetica';
+  const allText = [...CO.filter(id => id !== 'coKlein').map(id => $(id).value), $('anCust').value, $('anAddr').value, $('anTitle').value || (cur && cur.name) || '', $('anExtraDesc').value, $('anNote').value].join(' ');
+  const needUni = /[^\x00-\xFF€–—„“”‚‘’…•]/.test(allText);
+  var addFonts = () => {};
+  if (needUni) try {
+    const f = await loadFonts();
+    var addFonts = d => { d.addFileToVFS('DejaVuSans.ttf', f.r); d.addFont('DejaVuSans.ttf', 'DejaVu', 'normal'); d.addFileToVFS('DejaVuSans-Bold.ttf', f.b); d.addFont('DejaVuSans-Bold.ttf', 'DejaVu', 'bold'); };
+    FONT = 'DejaVu';
+  } catch (e) {}
+  const o = offerNums(), c = o.c, no = offerNo();
+  const doc = new jsPDF({unit: 'mm', format: 'a4'});
+  addFonts(doc);
+  const co = id => $(id).value.trim();
+  const L = 20, R = 190, ACC = [255, 79, 0], MUTE = [100, 104, 110];
+  const today = new Date(), until = new Date(today.getTime() + Math.max(1, dval('coDays') || 14) * 864e5);
+  const dstr = d => String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+  // header
+  doc.setFont(FONT, 'bold'); doc.setFontSize(16); doc.setTextColor(17, 18, 20);
+  doc.text(co('coName') || co('coOwner'), L, 24);
+  doc.setFont(FONT, 'normal'); doc.setFontSize(9); doc.setTextColor(...MUTE);
+  const contact = [co('coOwner') && co('coName') ? co('coOwner') : '', co('coStreet'), co('coCity'), co('coPhone') && 'Tel. ' + co('coPhone'), co('coEmail'), co('coWeb')].filter(Boolean);
+  contact.forEach((l, i) => doc.text(l, R, 18 + i * 4.2, {align: 'right'}));
+  doc.setDrawColor(...ACC); doc.setLineWidth(0.8); doc.line(L, 30, 60, 30);
+  // sender line + recipient
+  doc.setFontSize(7); doc.text([co('coName') || co('coOwner'), co('coStreet'), co('coCity')].filter(Boolean).join(' · '), L, 50);
+  doc.setFontSize(10.5); doc.setTextColor(17, 18, 20);
+  const rcpt = [$('anCust').value.trim(), ...$('anAddr').value.split('\n').map(x => x.trim())].filter(Boolean);
+  rcpt.forEach((l, i) => doc.text(l, L, 56 + i * 5));
+  // info block
+  const info = [['Angebot-Nr.', no], ['Datum', dstr(today)], ['Gültig bis', dstr(until)]];
+  doc.setFontSize(9.5);
+  info.forEach(([a, b], i) => { doc.setTextColor(...MUTE); doc.text(a, 128, 56 + i * 5.5); doc.setTextColor(17, 18, 20); doc.text(b, R, 56 + i * 5.5, {align: 'right'}); });
+  // title + intro
+  doc.setFont(FONT, 'bold'); doc.setFontSize(20); doc.text('Angebot ' + no, L, 96);
+  doc.setFont(FONT, 'normal'); doc.setFontSize(10.5);
+  const cust = $('anCust').value.trim();
+  doc.text(doc.splitTextToSize((cust ? 'Guten Tag ' + cust + ',' : 'Sehr geehrte Damen und Herren,') + '\nvielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen folgenden 3D-Druck an:', R - L), L, 105);
+  // image + specs
+  const top = 118, bw = 78, bh = 62;
+  doc.setDrawColor(220, 222, 226); doc.setLineWidth(0.3); doc.setFillColor(246, 247, 248); doc.roundedRect(L, top, bw, bh, 2, 2, 'FD');
+  try {
+    const im = snapshot(), ar = im.w / im.h;
+    let w = bw - 4, h = w / ar; if (h > bh - 4) { h = bh - 4; w = h * ar; }
+    doc.addImage(im.url, 'JPEG', L + (bw - w) / 2, top + (bh - h) / 2, w, h);
+  } catch (e) {}
+  const title = $('anTitle').value.trim() || c.name;
+  const sx = L + bw + 8, sw = R - sx;
+  doc.setFont(FONT, 'bold'); doc.setFontSize(12);
+  const tl = doc.splitTextToSize(title, sw); doc.text(tl, sx, top + 6);
+  doc.setFont(FONT, 'normal'); doc.setFontSize(9.5);
+  const specs = [['Abmessungen', c.dims.map(x => nDE(x, 1)).join(' × ') + ' mm'], ['Material', c.mat], ['Schichthöhe', nDE(c.lh, 2) + ' mm'], ['Füllung', nDE(c.inf, 0) + ' %'],
+    ['Gewicht ca.', nDE(c.gTotal / c.qty, 0) + ' g / Stk.'], ['Druckzeit ca.', (() => { const m = Math.round(c.hours * 60); return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min'; })()], ['Fertigung', '3D-Druck (FDM), Bambu Lab H2C']];
+  specs.forEach(([a, b], i) => { const y = top + 8 + tl.length * 5 + i * 6; doc.setTextColor(...MUTE); doc.text(a, sx, y); doc.setTextColor(17, 18, 20); doc.text(b, R, y, {align: 'right'}); });
+  // table
+  let y = top + bh + 12;
+  const cols = [L, L + 12, 128, 150, R];
+  doc.setFillColor(17, 18, 20); doc.rect(L, y - 5, R - L, 7.5, 'F');
+  doc.setTextColor(255, 255, 255); doc.setFont(FONT, 'bold'); doc.setFontSize(9);
+  doc.text('Pos.', cols[0] + 2, y); doc.text('Beschreibung', cols[1], y); doc.text('Menge', cols[2], y); doc.text('Einzelpreis', 170, y, {align: 'right'}); doc.text('Gesamt', R - 2, y, {align: 'right'});
+  doc.setFont(FONT, 'normal'); doc.setTextColor(17, 18, 20); y += 8;
+  const rows = [[title + ' (' + c.mat + ')', nDE(c.qty, 0) + ' Stk.', eurDE(o.unit), eurDE(o.pos)]];
+  if (o.extraDesc || o.extra) rows.push([o.extraDesc || 'Zusatz', '1', eurDE(o.extra), eurDE(o.extra)]);
+  rows.forEach((rw, i) => {
+    const dl = doc.splitTextToSize(rw[0], cols[2] - cols[1] - 4);
+    doc.text(String(i + 1), cols[0] + 2, y); doc.text(dl, cols[1], y); doc.text(rw[1], cols[2], y); doc.text(rw[2], 170, y, {align: 'right'}); doc.text(rw[3], R - 2, y, {align: 'right'});
+    y += Math.max(1, dl.length) * 4.6 + 2.5;
+    doc.setDrawColor(220, 222, 226); doc.line(L, y - 3.5, R, y - 3.5);
+  });
+  // totals
+  y += 3;
+  const tot = (a, b, bold) => { doc.setFont(FONT, bold ? 'bold' : 'normal'); doc.setFontSize(bold ? 12 : 10); doc.text(a, 150, y, {align: 'right'}); doc.text(b, R - 2, y, {align: 'right'}); y += bold ? 7 : 5.5; };
+  if (o.vatRate) { tot('Nettobetrag', eurDE(o.netSum)); tot('zzgl. ' + nDE(o.vatRate, 0) + ' % MwSt.', eurDE(o.vatSum)); }
+  tot(o.vatRate ? 'Gesamtbetrag' : 'Gesamtbetrag', eurDE(o.gross), true);
+  doc.setFont(FONT, 'normal'); doc.setFontSize(9.5); y += 4;
+  const lines = [];
+  if (o.klein) lines.push('Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.');
+  if (co('coDelivery')) lines.push('Lieferzeit: ' + co('coDelivery') + ' nach Auftragserteilung.');
+  lines.push('Dieses Angebot ist gültig bis ' + dstr(until) + '.');
+  if ($('anNote').value.trim()) lines.push(...$('anNote').value.trim().split('\n'));
+  lines.push('', 'Wir freuen uns auf Ihren Auftrag.', 'Mit freundlichen Grüßen', co('coOwner') || co('coName'));
+  doc.text(doc.splitTextToSize(lines.join('\n'), R - L), L, y);
+  // footer
+  doc.setDrawColor(220, 222, 226); doc.line(L, 274, R, 274);
+  doc.setFontSize(7.5); doc.setTextColor(...MUTE);
+  const f1 = [co('coName'), co('coOwner'), co('coStreet'), co('coCity')].filter(Boolean);
+  const f2 = [co('coPhone') && 'Tel. ' + co('coPhone'), co('coEmail'), co('coWeb')].filter(Boolean);
+  const f3 = [co('coBank'), co('coIban') && 'IBAN ' + co('coIban'), co('coBic') && 'BIC ' + co('coBic'), co('coTax') && 'St.-Nr./USt-IdNr. ' + co('coTax')].filter(Boolean);
+  doc.text(f1, L, 279); doc.text(f2, 85, 279); doc.text(f3, 140, 279);
+  const safe = (title || 'Modell').replace(/[^\p{L}\p{N}-]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+  const filename = 'Angebot_' + no + '_' + safe + '.pdf';
+  return {doc, filename, no, title, o};
+}
+function anStatus(text, cls) { const el = $('anStatus'); el.textContent = text; el.className = 'saved' + (cls ? ' ' + cls : ''); }
+async function sendOffer(target) {
+  if (!cur) return;
+  if (!$('coName').value.trim() && !$('coOwner').value.trim()) { $('coBox').open = true; anStatus(t('noCompany'), 'dirty'); $('coName').focus(); return; }
+  let res;
+  anStatus(t('loading'));
+  try { res = await makePdf(); } catch (e) { anStatus(t('pdfFail') + (e.message || e), 'dirty'); return; }
+  const {doc, filename, no, title, o} = res;
+  const cust = $('anCust').value.trim();
+  const subject = 'Angebot ' + no + ' – ' + ($('coName').value.trim() || $('coOwner').value.trim());
+  const body = (cust ? 'Guten Tag ' + cust + ',' : 'Guten Tag,') + '\n\nanbei erhalten Sie unser Angebot ' + no + ' für ' + title + ' (' + o.c.qty + ' Stk., Gesamt ' + eurDE(o.gross) + ').\n\nMit freundlichen Grüßen\n' + ($('coOwner').value.trim() || $('coName').value.trim());
+  let ok = false;
+  try {
+    if (isApp) {
+      const b64 = doc.output('datauristring').split(',')[1];
+      AndroidBridge.sharePdf(b64, filename, target, $('anEmail').value.trim(), $('anPhone').value.trim(), subject, body);
+      ok = true;
+    } else {
+      const dl = window.claude && claude.use ? await claude.use('downloads') : null;
+      if (dl) { await dl.save({filename, data: doc.output('blob')}); ok = true; }
+      else { doc.save(filename); ok = true; }
+    }
+  } catch (e) { anStatus(t('pdfFail') + (e && (e.message || e.code) || ''), 'dirty'); return; }
+  if (ok) {
+    anStatus(t('pdfOk') + filename, 'ok');
+    $('coNext').value = Math.max(1, Math.round(dval('coNext'))) + 1;
+    saveSettings();
+  }
+}
+function openOffer() {
+  if (!cur) return;
+  $('calc').hidden = true; $('lib').hidden = true; $('offer').hidden = false;
+  $('anQty').value = $('cQty').value || 1;
+  if (!$('anTitle').value || $('anTitle').dataset.auto === '1') { $('anTitle').value = cur.name.replace(/\.(stl|3mf|step|stp|iges|igs)$/i, ''); $('anTitle').dataset.auto = '1'; }
+  $('offerModel').textContent = cur.name;
+  $('anMail').hidden = $('anWa').hidden = !isApp;
+  $('anWebHint').hidden = isApp;
+  $('anPdf').textContent = t(isApp ? 'sendPdf' : 'savePdf');
+  if (!$('coName').value.trim() && !$('coOwner').value.trim()) $('coBox').open = true;
+  anStatus('');
+  offerSummary();
+}
+$('anTitle').addEventListener('input', () => { $('anTitle').dataset.auto = '0'; });
+['anQty', 'anExtraPrice', 'anExtraDesc', 'coKlein'].forEach(id => $(id).addEventListener('input', offerSummary));
+$('coKlein').addEventListener('change', offerSummary);
+$('cOffer').onclick = openOffer;
+$('anBack').onclick = () => { $('offer').hidden = true; $('calc').hidden = false; calc(); };
+$('anMail').onclick = () => sendOffer('email');
+$('anWa').onclick = () => sendOffer('whatsapp');
+$('anPdf').onclick = () => sendOffer('share');
+$('coSave').onclick = async () => { await saveSettings(); anStatus(t('coSaved'), 'ok'); };
 
 $('cCopy').onclick = async () => {
   try { await navigator.clipboard.writeText(calcText); $('cCopy').textContent = t('copied'); }

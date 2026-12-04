@@ -2,6 +2,10 @@ package app.view3d.stl;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.util.Base64;
+import java.io.File;
+import java.io.FileOutputStream;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
@@ -177,12 +181,69 @@ public class MainActivity extends Activity {
         return "application/octet-stream";
     }
 
+    private Intent sendIntent(Uri uri, String subject, String body) {
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("application/pdf");
+        i.putExtra(Intent.EXTRA_STREAM, uri);
+        i.putExtra(Intent.EXTRA_SUBJECT, subject);
+        i.putExtra(Intent.EXTRA_TEXT, body);
+        i.setClipData(ClipData.newRawUri("", uri));
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        return i;
+    }
+
+    private void sendFile(Uri uri, String target, String email, String phone, String subject, String body) {
+        Intent i = sendIntent(uri, subject, body);
+        if ("email".equals(target)) {
+            if (email != null && email.length() > 0) i.putExtra(Intent.EXTRA_EMAIL, new String[]{email});
+            startActivity(Intent.createChooser(i, getString(R.string.send_email)));
+            return;
+        }
+        if ("whatsapp".equals(target)) {
+            String digits = phone == null ? "" : phone.replaceAll("[^0-9+]", "");
+            if (digits.startsWith("+")) digits = digits.substring(1);
+            else if (digits.startsWith("00")) digits = digits.substring(2);
+            else if (digits.startsWith("0")) digits = "49" + digits.substring(1);
+            for (String pkg : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
+                Intent w = sendIntent(uri, subject, body);
+                w.setPackage(pkg);
+                if (digits.length() > 6) w.putExtra("jid", digits + "@s.whatsapp.net");
+                try { startActivity(w); return; } catch (ActivityNotFoundException e) { }
+            }
+            Toast.makeText(this, getString(R.string.no_whatsapp), Toast.LENGTH_LONG).show();
+        }
+        startActivity(Intent.createChooser(i, getString(R.string.send_pdf)));
+    }
+
     private class Bridge {
         @JavascriptInterface
         public boolean hasIncoming() { return incoming != null; }
 
         @JavascriptInterface
         public String incomingName() { return incomingName; }
+
+        @JavascriptInterface
+        public void sharePdf(final String b64, final String name, final String target, final String email,
+                             final String phone, final String subject, final String body) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try {
+                        File dir = new File(getCacheDir(), "share");
+                        dir.mkdirs();
+                        File[] old = dir.listFiles();
+                        if (old != null) for (File o : old) o.delete();
+                        String safe = name.replaceAll("[\\\\/:*?\"<>|]", "_");
+                        File f = new File(dir, safe);
+                        FileOutputStream out = new FileOutputStream(f);
+                        out.write(Base64.decode(b64, Base64.DEFAULT));
+                        out.close();
+                        sendFile(PdfProvider.uriFor(f), target, email, phone, subject, body);
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, String.valueOf(e.getMessage()), Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+        }
 
         @JavascriptInterface
         public void saveSettings(String json) {
