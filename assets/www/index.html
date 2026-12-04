@@ -770,12 +770,12 @@ async function makePdf() {
   doc.setFontSize(9.5);
   info.forEach(([a, b], i) => { doc.setTextColor(...MUTE); doc.text(a, 128, 56 + i * 5.5); doc.setTextColor(17, 18, 20); doc.text(b, R, 56 + i * 5.5, {align: 'right'}); });
   // title + intro
-  doc.setFont(FONT, 'bold'); doc.setFontSize(20); doc.text('Angebot ' + no, L, 96);
+  doc.setFont(FONT, 'bold'); doc.setFontSize(18); doc.text('Unverbindliches Angebot ' + no, L, 96);
   doc.setFont(FONT, 'normal'); doc.setFontSize(10.5);
   const cust = $('anCust').value.trim();
-  doc.text(doc.splitTextToSize((cust ? 'Guten Tag ' + cust + ',' : 'Sehr geehrte Damen und Herren,') + '\nvielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen folgenden 3D-Druck an:', R - L), L, 105);
+  const introL = doc.splitTextToSize((cust ? 'Guten Tag ' + cust + ',' : 'Sehr geehrte Damen und Herren,') + '\nvielen Dank für Ihre Anfrage. Gerne unterbreiten wir Ihnen folgendes unverbindliches Angebot (Kostenschätzung) für den 3D-Druck:', R - L); doc.text(introL, L, 105);
   // image + specs
-  const top = 118, bw = 78, bh = 62;
+  const top = 105 + introL.length * 4.6 + 4, bw = 78, bh = 62;
   doc.setDrawColor(220, 222, 226); doc.setLineWidth(0.3); doc.setFillColor(246, 247, 248); doc.roundedRect(L, top, bw, bh, 2, 2, 'FD');
   try {
     const im = snapshot(), ar = im.w / im.h;
@@ -809,12 +809,12 @@ async function makePdf() {
   y += 3;
   const tot = (a, b, bold) => { doc.setFont(FONT, bold ? 'bold' : 'normal'); doc.setFontSize(bold ? 12 : 10); doc.text(a, 150, y, {align: 'right'}); doc.text(b, R - 2, y, {align: 'right'}); y += bold ? 7 : 5.5; };
   if (o.vatRate) { tot('Nettobetrag', eurDE(o.netSum)); tot('zzgl. ' + nDE(o.vatRate, 0) + ' % MwSt.', eurDE(o.vatSum)); }
-  tot(o.vatRate ? 'Gesamtbetrag' : 'Gesamtbetrag', eurDE(o.gross), true);
+  tot('Gesamtbetrag ca.', eurDE(o.gross), true);
   doc.setFont(FONT, 'normal'); doc.setFontSize(9.5); y += 4;
   const lines = [];
   if (o.klein) lines.push('Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.');
   if (co('coDelivery')) lines.push('Lieferzeit: ' + co('coDelivery') + ' nach Auftragserteilung.');
-  lines.push('Dieses Angebot ist gültig bis ' + dstr(until) + '.');
+  lines.push('Dieses Angebot ist unverbindlich und freibleibend. Die Preise sind eine Schätzung auf Basis des übermittelten 3D-Modells; der endgültige Preis wird nach Prüfung der Druckdaten festgelegt. Ein Vertrag kommt erst mit unserer schriftlichen Auftragsbestätigung zustande.', 'Die Preisangaben gelten bis ' + dstr(until) + '.');
   if ($('anNote').value.trim()) lines.push(...$('anNote').value.trim().split('\n'));
   lines.push('', 'Wir freuen uns auf Ihren Auftrag.', 'Mit freundlichen Grüßen', co('coOwner') || co('coName'));
   doc.text(doc.splitTextToSize(lines.join('\n'), R - L), L, y);
@@ -826,7 +826,7 @@ async function makePdf() {
   const f3 = [co('coBank'), co('coIban') && 'IBAN ' + co('coIban'), co('coBic') && 'BIC ' + co('coBic'), co('coTax') && 'St.-Nr./USt-IdNr. ' + co('coTax')].filter(Boolean);
   doc.text(f1, L, 279); doc.text(f2, 85, 279); doc.text(f3, 140, 279);
   const safe = (title || 'Modell').replace(/[^\p{L}\p{N}-]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 40);
-  const filename = 'Angebot_' + no + '_' + safe + '.pdf';
+  const filename = 'Unverbindliches_Angebot_' + no + '_' + safe + '.pdf';
   return {doc, filename, no, title, o};
 }
 function anStatus(text, cls) { const el = $('anStatus'); el.textContent = text; el.className = 'saved' + (cls ? ' ' + cls : ''); }
@@ -838,8 +838,8 @@ async function sendOffer(target) {
   try { res = await makePdf(); } catch (e) { anStatus(t('pdfFail') + (e.message || e), 'dirty'); return; }
   const {doc, filename, no, title, o} = res;
   const cust = $('anCust').value.trim();
-  const subject = 'Angebot ' + no + ' – ' + ($('coName').value.trim() || $('coOwner').value.trim());
-  const body = (cust ? 'Guten Tag ' + cust + ',' : 'Guten Tag,') + '\n\nanbei erhalten Sie unser Angebot ' + no + ' für ' + title + ' (' + o.c.qty + ' Stk., Gesamt ' + eurDE(o.gross) + ').\n\nMit freundlichen Grüßen\n' + ($('coOwner').value.trim() || $('coName').value.trim());
+  const subject = 'Unverbindliches Angebot ' + no + ' – ' + ($('coName').value.trim() || $('coOwner').value.trim());
+  const body = (cust ? 'Guten Tag ' + cust + ',' : 'Guten Tag,') + '\n\nanbei erhalten Sie unser unverbindliches Angebot ' + no + ' für ' + title + ' (' + o.c.qty + ' Stk., Gesamt ca. ' + eurDE(o.gross) + '). Der Preis ist eine Schätzung auf Basis des 3D-Modells; den endgültigen Preis bestätigen wir nach Prüfung der Druckdaten.\n\nMit freundlichen Grüßen\n' + ($('coOwner').value.trim() || $('coName').value.trim());
   let ok = false;
   try {
     if (isApp) {

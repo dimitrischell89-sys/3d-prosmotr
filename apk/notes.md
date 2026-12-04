@@ -1,3 +1,3 @@
-RU: Angebot в PDF с картинкой модели, реквизитами фирмы и количеством; отправка по E-Mail, в WhatsApp или «Поделиться».
-DE: Angebot als PDF mit Modellbild, Firmendaten und Menge; Versand per E-Mail, WhatsApp oder Teilen.
-EN: Quote PDF with model image, company details and quantity; send by email, WhatsApp or share.
+RU: Angebot теперь всегда «Unverbindliches Angebot»: цена ориентировочная, окончательная после проверки данных.
+DE: Angebote sind jetzt immer unverbindlich und freibleibend (Kostenschätzung).
+EN: Quotes are now always non-binding estimates.
